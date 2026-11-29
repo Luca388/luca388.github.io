@@ -21,23 +21,29 @@ export async function getStaticPaths() {
 	// Case-insensitive, since macOS builds write callback/ and CallBack/ to the same folder.
 	const seen = new Map<string, string>(RESERVED_SLUGS.map((slug) => [slug, '사이트 기본 페이지']));
 	for (const post of posts) {
-		const key = post.data.slug.toLowerCase();
-		if (seen.has(key)) throw new Error(`${post.filePath}: 주소 /${post.data.slug}/ 가 ${seen.get(key)}와 겹쳐요. 파일명을 바꿔주세요`);
-		seen.set(key, post.id);
+		for (const slug of [post.data.slug, post.data.legacySlug]) {
+			if (!slug) continue;
+			const key = slug.toLowerCase();
+			if (seen.has(key)) throw new Error(`${post.filePath}: 주소 /${slug}/ 가 ${seen.get(key)}와 겹쳐요. 파일명을 바꿔주세요`);
+			seen.set(key, post.id);
+		}
 	}
-	return posts.map((post, i) => ({
-		params: { slug: post.data.slug },
-		// posts are newest first, so the next index is the older post
-		props: { post, newer: posts[i - 1], older: posts[i + 1] },
-	}));
+	return [
+		...posts.map((post, i) => ({
+			params: { slug: post.data.slug },
+			// posts are newest first, so the next index is the older post
+			props: { post, newer: posts[i - 1], older: posts[i + 1] },
+		})),
+		// Old Korean addresses (before short slugs) forward to the new ones, so shared links keep working.
+		...posts
+			.filter((post) => post.data.legacySlug)
+			.map((post) => ({ params: { slug: post.data.legacySlug! }, props: { redirectTo: postUrl(post) } })),
+	];
 }
 
-interface Props {
-	post: Post;
-	newer?: Post;
-	older?: Post;
-}
+type Props = { post: Post; newer?: Post; older?: Post } | { redirectTo: string };
 
+if ('redirectTo' in Astro.props) return Astro.redirect(Astro.props.redirectTo, 301);
 const { post, newer, older } = Astro.props;
 const { Content, headings } = await render(post);
 // the leading `# heading` is already shown as the page title

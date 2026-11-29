@@ -1,15 +1,26 @@
 // @ts-check
 import sitemap from '@astrojs/sitemap';
+import { readdirSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
 import { satteri } from '@astrojs/markdown-satteri';
 import { katexPlugin } from './src/lib/katex.mjs';
 import { withMarkdownFixes } from './src/lib/markdown-fixes.mjs';
+import { slugOf } from './src/lib/slug.mjs';
+
+// Old Korean post addresses only redirect (src/pages/[slug].astro), so they stay out of the sitemap.
+const legacyPages = new Set(
+	readdirSync('./posts', { recursive: true })
+		.filter((path) => path.endsWith('.md'))
+		.map((path) => slugOf(path.split('/').at(-1).replace(/\.md$/, '')).legacy)
+		.filter(Boolean)
+		.map((slug) => `https://luca388.github.io/${encodeURI(slug)}/`),
+);
 
 // https://astro.build/config
 export default defineConfig({
 	site: 'https://luca388.github.io',
 	trailingSlash: 'always',
-	integrations: [sitemap()],
+	integrations: [sitemap({ filter: (page) => !legacyPages.has(page) })],
 	// No Astro toolbar at the bottom of pages on the local dev server.
 	devToolbar: { enabled: false },
 	markdown: {

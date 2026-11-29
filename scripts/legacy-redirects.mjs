@@ -1,7 +1,7 @@
 // The site used to live at /blog/. After the build, give every built page a copy at its old
 // /blog/... address that sends the reader (and search engines, via canonical) to the new one.
 // GitHub Pages has no server-side redirects, so these are small HTML pages.
-import { copyFile, mkdir, readdir, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, sep } from 'node:path';
 
 const DIST = 'dist';
@@ -29,6 +29,13 @@ for await (const page of htmlPages(DIST)) {
 	const target = escape(`${SITE}${encodeURI(path)}`);
 	const out = join(DIST, 'blog', rel, 'index.html');
 	await mkdir(dirname(out), { recursive: true });
+	// A page that is itself a redirect (an old Korean post address, src/pages/[slug].astro) points
+	// at root-absolute URLs, so its copy sends /blog/... straight to the final address.
+	if ((await readFile(page, 'utf8')).includes('http-equiv="refresh"')) {
+		await copyFile(page, out);
+		count++;
+		continue;
+	}
 	await writeFile(
 		out,
 		`<!doctype html>

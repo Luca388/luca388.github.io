@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { CATEGORIES, CATEGORY_GROUPS, CATEGORY_INFO, type CategoryInfo } from '../consts';
 import { latexDelimiters } from './markdown-fixes.mjs';
+import { slugOf } from './slug.mjs';
 
 type Entry = CollectionEntry<'posts'>;
 
@@ -12,6 +13,8 @@ export type Post = Omit<Entry, 'data'> & {
 		date: Date;
 		category: string;
 		slug: string;
+		/** The old Korean address of a post whose slug was shortened; it redirects to `slug`. */
+		legacySlug?: string;
 		/** The body's leading `# heading` is the title, so the post page hides that heading. */
 		titleFromBody: boolean;
 	};
@@ -49,8 +52,8 @@ function resolve(entry: Entry): Post {
 	const parts = entry.id.split('/');
 	const file = parts.at(-1)!;
 	const folder = parts.length > 1 ? parts[0] : undefined;
-	const [, fileDate, rest] = file.match(/^(\d{4}-\d{2}-\d{2})-(.+)$/) ?? [, undefined, file];
-	const slug = rest!.trim().replace(/\s+/g, '-');
+	const fileDate = file.match(/^(\d{4}-\d{2}-\d{2})-/)?.[1];
+	const { slug, rest, legacy: legacySlug } = slugOf(file);
 
 	const date =
 		entry.data.date ?? (fileDate ? new Date(fileDate) : (publishedAt(entry.filePath!) ?? new Date()));
@@ -59,12 +62,12 @@ function resolve(entry: Entry): Post {
 
 	// `||`, not `??`: the web editor can leave an empty title.
 	const heading = leadingTitle(entry.body ?? '');
-	const title = entry.data.title || heading || rest!.trim();
+	const title = entry.data.title || heading || rest.trim();
 	// Hide the leading heading when it is the title, so the title isn't shown twice.
 	const titleFromBody = heading !== undefined && heading.trim() === title.trim();
 	return {
 		...entry,
-		data: { ...entry.data, title, date, category, slug, titleFromBody },
+		data: { ...entry.data, title, date, category, slug, legacySlug, titleFromBody },
 	};
 }
 
@@ -77,7 +80,10 @@ export const url = (path: string) => `${base}${path}`;
 export const categoryKey = (category: string) => category.toLowerCase().replace(/[\s/]+/g, '-');
 export const tagKey = (tag: string) => tag.toLowerCase().replace(/\s+/g, '-');
 
-/** Posts live at /<slug>/, independent of their folder, so regrouping never breaks links. */
+/**
+ * Posts live at /<slug>/, independent of their folder, so regrouping never breaks links.
+ * Korean file names get a short slug (src/lib/slug.mjs).
+ */
 export const postUrl = (post: Post) => url(`/${post.data.slug}/`);
 
 /** Top-level paths used by other pages; a post with one of these slugs would be shadowed. */
