@@ -5,6 +5,10 @@ tags:
 draft: true
 ---
 
+##  ElGamal 
+## DDH ()
+
+
 ## RSA 
 
 ![](../images/2026-11-18-114549-1.png)
