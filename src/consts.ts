@@ -17,9 +17,9 @@ export const CATEGORIES: Record<string, string> = {
 	'논문-컨퍼런스': '논문/컨퍼런스',
 	'공모전-자격증': '공모전/자격증',
 	CS: 'CS',
+	Language: 'Language',
 	Security: 'Security',
 	DB: 'DB',
-	Language: 'Language',
 	Algorithm: 'Algorithm',
 	Math: 'Math',
 	AI: 'AI',
@@ -41,11 +41,22 @@ export const CATEGORY_GROUPS = [
 
 export type CategoryGroup = (typeof CATEGORY_GROUPS)[number]['key'];
 
+/** Streams the Study Notes categories are shown in, in this order. */
+export const STUDY_STREAMS = [
+	{ key: 'system', label: '시스템 · 네트워크' },
+	{ key: 'security', label: '보안' },
+	{ key: 'theory', label: '데이터 · 이론' },
+] as const;
+
+export type StudyStream = (typeof STUDY_STREAMS)[number]['key'];
+
 export interface CategoryInfo {
 	group: CategoryGroup;
 	/** Name of an icon in src/components/Icon.astro. */
 	icon: string;
 	description: string;
+	/** Stream within Study Notes; a study category without one goes under 기타. */
+	stream?: StudyStream;
 	/** Shown on the category page while it has no posts yet. */
 	plans?: string[];
 }
@@ -88,14 +99,15 @@ export const CATEGORY_INFO: Record<string, CategoryInfo> = {
 		description: '공모전 참가와 자격증 준비 과정, 결과',
 		plans: ['자격증 준비 로드맵과 합격 후기', '공모전 · 해커톤 참가 후기'],
 	},
-	CS: { group: 'study', icon: 'cpu', description: '운영체제, 컴퓨터 구조, 네트워크' },
-	Security: { group: 'study', icon: 'shield', description: '리버싱, 윈도우 내부 구조, 시스템 해킹, 암호' },
-	DB: { group: 'study', icon: 'database', description: '데이터 모델링과 SQL' },
-	Language: { group: 'study', icon: 'terminal', description: 'C, 어셈블리, 개발 환경' },
-	Algorithm: { group: 'study', icon: 'tree', description: '자료구조와 알고리즘 문제 풀이' },
-	Math: { group: 'study', icon: 'sigma', description: '대수, 정수론 등 수학 정리' },
+	CS: { group: 'study', stream: 'system', icon: 'cpu', description: '운영체제, 컴퓨터 구조, 네트워크' },
+	Security: { group: 'study', stream: 'security', icon: 'shield', description: '리버싱, 윈도우 내부 구조, 시스템 해킹, 암호' },
+	DB: { group: 'study', stream: 'theory', icon: 'database', description: '데이터 모델링과 SQL' },
+	Language: { group: 'study', stream: 'system', icon: 'terminal', description: 'C, 어셈블리, 개발 환경' },
+	Algorithm: { group: 'study', stream: 'theory', icon: 'tree', description: '자료구조와 알고리즘 문제 풀이' },
+	Math: { group: 'study', stream: 'theory', icon: 'sigma', description: '대수, 정수론 등 수학 정리' },
 	AI: {
 		group: 'study',
+		stream: 'theory',
 		icon: 'sparkles',
 		description: '머신러닝, 딥러닝, LLM 공부 정리',
 		plans: ['머신러닝 · 딥러닝 기초 개념', 'LLM 동작 원리와 활용', 'AI 보안 (프롬프트 인젝션 등)'],

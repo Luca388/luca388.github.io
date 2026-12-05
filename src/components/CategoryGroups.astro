@@ -19,26 +19,31 @@ const groups = groupCategories(posts);
 				<Heading class="cat-group-title">{group.label}</Heading>
 				<p>{group.description}</p>
 			</div>
-			<ul class="cat-grid">
-				{group.categories.map(([key, { label, posts }]) => {
-					const info = categoryInfo(label);
-					return (
-						<li>
-							<a class:list={['cat-card', { empty: !posts.length }]} href={url(`/categories/${key}/`)}>
-								<span class="cat-icon">
-									<Icon name={info.icon} />
-								</span>
-								<span class="cat-body">
-									<span class="cat-name">
-										{label} <small>{posts.length}</small>
-									</span>
-									{info.description && <span class="cat-desc">{info.description}</span>}
-								</span>
-							</a>
-						</li>
-					);
-				})}
-			</ul>
+			{(group.streams ?? [{ label: '', categories: group.categories }]).map((stream) => (
+				<div class="cat-stream">
+					{stream.label && <p class="cat-stream-label">{stream.label}</p>}
+					<ul class="cat-grid">
+						{stream.categories.map(([key, { label, posts }]) => {
+							const info = categoryInfo(label);
+							return (
+								<li>
+									<a class:list={['cat-card', { empty: !posts.length }]} href={url(`/categories/${key}/`)}>
+										<span class="cat-icon">
+											<Icon name={info.icon} />
+										</span>
+										<span class="cat-body">
+											<span class="cat-name">
+												{label} <small>{posts.length}</small>
+											</span>
+											{info.description && <span class="cat-desc">{info.description}</span>}
+										</span>
+									</a>
+								</li>
+							);
+						})}
+					</ul>
+				</div>
+			))}
 		</section>
 	))
 }

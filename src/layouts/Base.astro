@@ -143,10 +143,11 @@ const sidebarGroups = groupCategories(await getPosts());
 						<>
 							<p class="sb-group">{group.label}</p>
 							<ul>
-								{group.categories.map(([key, { label, posts }]) => {
+								{group.categories.map(([key, { label, posts }], i) => {
 									const href = url(`/categories/${key}/`);
+									const startsStream = i > 0 && group.streams?.some((s) => s.categories[0]?.[0] === key);
 									return (
-										<li>
+										<li class:list={{ 'sb-stream-start': startsStream }}>
 											<a
 												href={href}
 												class:list={{ empty: !posts.length }}

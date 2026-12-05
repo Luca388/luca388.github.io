@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { CATEGORIES, CATEGORY_GROUPS, CATEGORY_INFO, type CategoryInfo } from '../consts';
+import { CATEGORIES, CATEGORY_GROUPS, CATEGORY_INFO, STUDY_STREAMS, type CategoryInfo } from '../consts';
 import { latexDelimiters } from './markdown-fixes.mjs';
 import { slugOf } from './slug.mjs';
 
@@ -162,13 +162,26 @@ export function groupByCategory(posts: Post[]) {
 export const categoryInfo = (label: string): CategoryInfo =>
 	CATEGORY_INFO[label] ?? { group: 'study', icon: 'folder', description: '' };
 
-/** Categories split into CATEGORY_GROUPS (Activity, Study Notes), each in CATEGORIES order. */
+/** Label of a study category's stream (STUDY_STREAMS), or 기타 when it has none. */
+export const streamLabel = (label: string) =>
+	STUDY_STREAMS.find((s) => s.key === categoryInfo(label).stream)?.label ?? '기타';
+
+/**
+ * Categories split into CATEGORY_GROUPS (Activity, Study Notes), each in CATEGORIES order.
+ * Study Notes is further split into streams: STUDY_STREAMS order, then 기타; empty streams are left out.
+ */
 export function groupCategories(posts: Post[]) {
 	const categories = groupByCategory(posts);
-	return CATEGORY_GROUPS.map((group) => ({
-		...group,
-		categories: categories.filter(([, { label }]) => categoryInfo(label).group === group.key),
-	}));
+	return CATEGORY_GROUPS.map((group) => {
+		const inGroup = categories.filter(([, { label }]) => categoryInfo(label).group === group.key);
+		const streams =
+			group.key === 'study'
+				? [...STUDY_STREAMS.map((s) => s.label), '기타']
+						.map((label) => ({ label, categories: inGroup.filter(([, c]) => streamLabel(c.label) === label) }))
+						.filter((s) => s.categories.length)
+				: undefined;
+		return { ...group, categories: streams ? streams.flatMap((s) => s.categories) : inGroup, streams };
+	});
 }
 
 /** Day key (YYYY-MM-DD) in Korean time, matching formatDate. */

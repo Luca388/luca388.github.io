@@ -324,6 +324,11 @@ a:hover {
 	margin: 0;
 	padding: 0;
 }
+.sidebar li.sb-stream-start {
+	margin-top: 6px;
+	padding-top: 6px;
+	border-top: 1px dashed var(--border);
+}
 .sidebar li a {
 	display: flex;
 	align-items: center;
@@ -566,9 +571,24 @@ a:hover {
 	font-size: 0.84rem;
 	line-height: 1.5;
 }
-/* study notes: same cards, more compact */
+/* study notes: same cards, more compact, in streams */
+.cat-stream + .cat-stream {
+	margin-top: 14px;
+}
+.cat-stream-label {
+	margin: 0 0 6px;
+	color: var(--muted);
+	font-size: 0.8rem;
+	font-weight: 600;
+}
 .cat-group-study .cat-grid {
+	grid-template-columns: repeat(4, minmax(0, 1fr));
 	gap: 8px;
+}
+@container (max-width: 640px) {
+	.cat-group-study .cat-grid {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
 }
 @container (max-width: 420px) {
 	.cat-group-study .cat-grid {
