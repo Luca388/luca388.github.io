@@ -4,7 +4,8 @@
   // (e.g. posts/images/가상메모리-image.png). Destinations are relative to the post, so this
   // works whichever folder VS Code was opened at.
   "markdown.copyFiles.destination": {
-    "**/posts/*/*.md": "../images/${documentBaseName}-${fileName}"
+    "**/posts/Activity/*/*.md": "../../images/${documentBaseName}-${fileName}",
+    "**/posts/Study/*/*/*.md": "../../../images/${documentBaseName}-${fileName}"
   },
   "markdown.copyFiles.overwriteBehavior": "nameIncrementally",
   "[markdown]": {

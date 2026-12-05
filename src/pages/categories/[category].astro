@@ -3,7 +3,7 @@ import Icon from '../../components/Icon.astro';
 import PostList from '../../components/PostList.astro';
 import Base from '../../layouts/Base.astro';
 import { CATEGORY_GROUPS } from '../../consts';
-import { categoryInfo, streamLabel, getPosts, groupByCategory, url, type Post } from '../../lib/posts';
+import { categoryInfo, placement, getPosts, groupByCategory, url, type Post } from '../../lib/posts';
 
 export async function getStaticPaths() {
 	return groupByCategory(await getPosts()).map(([category, { label, posts }]) => ({
@@ -19,7 +19,8 @@ interface Props {
 
 const { label, posts } = Astro.props;
 const info = categoryInfo(label);
-const group = CATEGORY_GROUPS.find((g) => g.key === info.group);
+const place = placement(label);
+const group = CATEGORY_GROUPS.find((g) => g.key === place.group);
 ---
 
 <Base title={label} description={info.description || undefined}>
@@ -30,7 +31,7 @@ const group = CATEGORY_GROUPS.find((g) => g.key === info.group);
 		<div>
 			<a class="cat-crumb" href={url('/categories/')}>
 				{group?.label ?? '카테고리'}
-				{info.group === 'study' && ` / ${streamLabel(label)}`}
+				{place.stream && ` / ${place.stream}`}
 			</a>
 			<h1 class="page-title">{label} <small>{posts.length}</small></h1>
 			{info.description && <p class="cat-lead">{info.description}</p>}

@@ -1,6 +1,8 @@
 import { execFileSync } from 'node:child_process';
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { CATEGORIES, CATEGORY_GROUPS, CATEGORY_INFO, STUDY_STREAMS, type CategoryInfo } from '../consts';
+import { readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { CATEGORIES, CATEGORY_GROUPS, CATEGORY_INFO, type CategoryGroup, type CategoryInfo } from '../consts';
 import { latexDelimiters } from './markdown-fixes.mjs';
 import { slugOf } from './slug.mjs';
 
@@ -43,7 +45,7 @@ function publishedAt(filePath: string) {
 
 /**
  * Front matter is optional. Missing values come from the file itself:
- * - category: folder name (`posts/OS/...`)
+ * - category: the folder the file is in (`posts/Study/보안/Security/...` → Security)
  * - date: filename prefix (`2026-09-25-...`), else when it was first committed,
  *   else today for a post that isn't committed yet
  * - title: leading `# heading`, otherwise the filename
@@ -51,7 +53,7 @@ function publishedAt(filePath: string) {
 function resolve(entry: Entry): Post {
 	const parts = entry.id.split('/');
 	const file = parts.at(-1)!;
-	const folder = parts.length > 1 ? parts[0] : undefined;
+	const folder = parts.length > 1 ? parts.at(-2) : undefined;
 	const fileDate = file.match(/^(\d{4}-\d{2}-\d{2})-/)?.[1];
 	const { slug, rest, legacy: legacySlug } = slugOf(file);
 
@@ -158,28 +160,57 @@ export function groupByCategory(posts: Post[]) {
 	const listedKeys = new Set(listed.map(([key]) => key));
 	return [...listed, ...[...groups].filter(([key]) => !listedKeys.has(key))];
 }
-/** Group, icon and description of a category; ones not in CATEGORY_INFO go under Study Notes. */
-export const categoryInfo = (label: string): CategoryInfo =>
-	CATEGORY_INFO[label] ?? { group: 'study', icon: 'folder', description: '' };
+/** Icon and description of a category. */
+export const categoryInfo = (label: string): CategoryInfo => CATEGORY_INFO[label] ?? { icon: 'folder', description: '' };
 
-/** Label of a study category's stream (STUDY_STREAMS), or 기타 when it has none. */
-export const streamLabel = (label: string) =>
-	STUDY_STREAMS.find((s) => s.key === categoryInfo(label).stream)?.label ?? '기타';
+/** Where a category is shown: its group, and within it its stream (shown as a subheading), if any. */
+export interface Placement {
+	group: CategoryGroup;
+	stream?: string;
+}
+
+/**
+ * Placement of every category folder, read from the folders under posts/:
+ * posts/<group>/[<stream>/]<category>/, where a category folder is one with no folders inside.
+ * A stream folder's name shows with ' · ' for '-' (시스템-네트워크 → 시스템 · 네트워크).
+ */
+const placements = new Map<string, Placement>();
+(function walk(dir: string, trail: string[]) {
+	const folders = readdirSync(dir, { withFileTypes: true }).filter(
+		(d) => d.isDirectory() && !d.name.startsWith('.') && !(trail.length === 0 && d.name === 'images'),
+	);
+	if (trail.length && !folders.length) {
+		const [top, ...middle] = trail.slice(0, -1);
+		const group = CATEGORY_GROUPS.find((g) => g.folder === top)?.key;
+		placements.set(CATEGORIES[trail.at(-1)!] ?? trail.at(-1)!, {
+			group: group ?? 'study',
+			stream: group && middle.length ? middle.join(' / ').replaceAll('-', ' · ') : undefined,
+		});
+	}
+	for (const d of folders) walk(join(dir, d.name), [...trail, d.name]);
+})('posts', []);
+
+/** A category with no folder of its own (set with `category:` in a post) goes under Study Notes. */
+export const placement = (label: string): Placement => placements.get(label) ?? { group: 'study' };
 
 /**
  * Categories split into CATEGORY_GROUPS (Activity, Study Notes), each in CATEGORIES order.
- * Study Notes is further split into streams: STUDY_STREAMS order, then 기타; empty streams are left out.
+ * A group with stream folders is further split into streams, in the order their first category
+ * comes in CATEGORIES; categories outside any stream come last, under 기타.
  */
 export function groupCategories(posts: Post[]) {
 	const categories = groupByCategory(posts);
 	return CATEGORY_GROUPS.map((group) => {
-		const inGroup = categories.filter(([, { label }]) => categoryInfo(label).group === group.key);
-		const streams =
-			group.key === 'study'
-				? [...STUDY_STREAMS.map((s) => s.label), '기타']
-						.map((label) => ({ label, categories: inGroup.filter(([, c]) => streamLabel(c.label) === label) }))
-						.filter((s) => s.categories.length)
-				: undefined;
+		const inGroup = categories.filter(([, { label }]) => placement(label).group === group.key);
+		const names = [...new Set(inGroup.map(([, { label }]) => placement(label).stream))];
+		const streams = names.some(Boolean)
+			? [...names.filter(Boolean), undefined]
+					.map((stream) => ({
+						label: stream ?? '기타',
+						categories: inGroup.filter(([, { label }]) => placement(label).stream === stream),
+					}))
+					.filter((s) => s.categories.length)
+			: undefined;
 		return { ...group, categories: streams ? streams.flatMap((s) => s.categories) : inGroup, streams };
 	});
 }

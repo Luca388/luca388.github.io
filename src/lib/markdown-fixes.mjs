@@ -2,6 +2,9 @@
 // The web editor's preview uses the same code: src/pages/admin/markdown-fixes.js.ts sends
 // markdownFixes to the browser, so everything it needs lives inside that one function.
 
+import { dirname, join, relative, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
 export function markdownFixes() {
 	// Code (```…```, ~~~…~~~ and `…`) is never touched.
 	const CODE = /(```[\s\S]*?```|~~~[\s\S]*?~~~|`[^`\n]*`)/;
@@ -65,12 +68,28 @@ export function markdownFixes() {
 
 export const { latexDelimiters, koreanBold, fixMarkdown, protectMath } = markdownFixes();
 
+/**
+ * Image links (`](../images/…)`, `](../../images/…)`) point at posts/images/ from wherever the post is,
+ * however many `../` they were written with: the web editor and a moved post may get the depth wrong.
+ */
+const IMAGE_LINK = /(\]\(\s*<?)(?:\.\.\/)+images\//g;
+function fixImageLinks(markdown, fileURL) {
+	const file = fileURL && fileURLToPath(fileURL);
+	const posts = file?.lastIndexOf(`${sep}posts${sep}`);
+	if (!file || posts < 0) return markdown;
+	const images = relative(dirname(file), join(file.slice(0, posts), 'posts', 'images')).split(sep).join('/');
+	return markdown.replace(IMAGE_LINK, `$1${images}/`);
+}
+
 /** Wraps Astro's Markdown processor so every post goes through fixMarkdown first. */
 export function withMarkdownFixes(processor) {
 	const createRenderer = processor.createRenderer.bind(processor);
 	processor.createRenderer = async (shared) => {
 		const renderer = await createRenderer(shared);
-		return { ...renderer, render: (content, opts) => renderer.render(fixMarkdown(content), opts) };
+		return {
+			...renderer,
+			render: (content, opts) => renderer.render(fixImageLinks(fixMarkdown(content), opts?.fileURL), opts),
+		};
 	};
 	return processor;
 }

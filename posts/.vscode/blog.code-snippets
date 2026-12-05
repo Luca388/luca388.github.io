@@ -103,7 +103,7 @@
   "CTF/워게임 풀이": {
     "scope": "markdown",
     "prefix": "ctf",
-    "description": "CTF · 워게임 write-up (posts/CTF-Wargame)",
+    "description": "CTF · 워게임 write-up (posts/Activity/CTF-Wargame)",
     "body": [
       "---",
       "tags: [\"${3|pwn,rev,web,crypto,forensics,misc|}\"]",
@@ -241,7 +241,7 @@
   "프로젝트 개발기": {
     "scope": "markdown",
     "prefix": "project",
-    "description": "개발 프로젝트 제작기 (posts/개발)",
+    "description": "개발 프로젝트 제작기 (posts/Activity/개발)",
     "body": [
       "---",
       "tags: [$4]",

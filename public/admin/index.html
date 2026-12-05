@@ -106,8 +106,15 @@
 				const imagesOf = (list) => [...(list ?? [])].filter((file) => file.type.startsWith('image/'));
 				const pad = (n, width = 2) => String(n).padStart(width, '0');
 				let count = 0;
+				// The link to posts/images/ from the open collection's folder, the same as its public_folder in
+				// config.yml, so the "사진 올리기" field's link (preSave) matches the one put in here.
+				const IMAGE_DIRS = { cs: 3, security: 3, db: 3, language: 3, algorithm: 3, math: 3, ai: 3, drafts: 1 };
+				const imageDir = () => {
+					const collection = location.hash.match(/collections\/([^/?]+)/)?.[1] ?? '';
+					return `${'../'.repeat(IMAGE_DIRS[collection] ?? 2)}images`;
+				};
 
-				// Until the post is saved, ../images/<new file> is not in the repo, so the preview's
+				// Until the post is saved, ../../images/<new file> is not in the repo, so the preview's
 				// <img> points at nothing. Show the browser's own copy of the file there instead,
 				// re-applied whenever the preview (an iframe) redraws.
 				const previews = new Map(); // file name -> blob: URL
@@ -172,7 +179,7 @@
 					const after = textarea.value.slice(textarea.selectionEnd);
 					const links =
 						(before && !before.endsWith('\n') ? '\n\n' : '') +
-						renamed.map((file) => `![](../images/${file.name})`).join('\n\n') +
+						renamed.map((file) => `![](${imageDir()}/${file.name})`).join('\n\n') +
 						(after && !after.startsWith('\n') ? '\n\n' : '');
 					textarea.focus();
 					// insertText keeps the browser's undo and tells the editor the text changed
