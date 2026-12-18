@@ -99,6 +99,10 @@ const sidebarGroups = groupCategories(await getPosts());
 							</a>
 						))
 					}
+					<!-- shown only in a browser signed in to the web editor (/admin/); see the script below -->
+					<a id="write-link" class="icon-btn" href={url('/admin/')} aria-label="글쓰기" title="글쓰기" hidden>
+						<Icon name="pencil" size={16} />
+					</a>
 					<button id="theme-toggle" type="button" aria-label="다크 모드 전환">◐</button>
 				</nav>
 			</div>
@@ -186,6 +190,12 @@ const sidebarGroups = groupCategories(await getPosts());
 					localStorage.setItem('theme', next);
 				} catch {}
 			});
+
+			// Write button: only for whoever is signed in to Sveltia CMS in this browser. A convenience,
+			// not a lock: /admin/ is public anyway and saving needs a GitHub token with write access.
+			try {
+				if (localStorage.getItem('sveltia-cms.user')) document.getElementById('write-link').hidden = false;
+			} catch {}
 
 			// Sidebar: a column toggled (and remembered) on wide windows, a drawer on narrow ones.
 			(() => {
