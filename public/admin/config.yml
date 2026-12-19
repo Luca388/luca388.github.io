@@ -12,7 +12,7 @@ backend:
     deleteMedia: "{{path}} 삭제"
 
 # Look: name and logo on the sign-in page and header, and the "view site" link.
-app_title: "Luca's development diary · 글쓰기"
+app_title: "Luca · 글쓰기"
 logo:
   src: /favicon.svg
 site_url: https://luca388.github.io

@@ -23,7 +23,7 @@ const place = placement(label);
 const group = CATEGORY_GROUPS.find((g) => g.key === place.group);
 ---
 
-<Base title={label} description={info.description || undefined}>
+<Base title={label}>
 	<header class="cat-header">
 		<span class="cat-icon cat-icon-lg">
 			<Icon name={info.icon} size={26} />
@@ -34,7 +34,6 @@ const group = CATEGORY_GROUPS.find((g) => g.key === place.group);
 				{place.stream && ` / ${place.stream}`}
 			</a>
 			<h1 class="page-title">{label} <small>{posts.length}</small></h1>
-			{info.description && <p class="cat-lead">{info.description}</p>}
 		</div>
 	</header>
 	{

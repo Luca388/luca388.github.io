@@ -6,10 +6,7 @@ import { AUTHOR, GITHUB_URL } from '../consts';
 import { categoryInfo, formatDate, getPosts, groupByCategory, groupByTag, postUrl, url } from '../lib/posts';
 
 // ── 직접 고쳐 쓰는 부분 ──────────────────────────────────────────────
-const INTRO = [
-	'개발과 보안을 공부하며 배운 것을 기록하는 블로그입니다.',
-	'운영체제 · 컴퓨터 구조 · 네트워크 같은 CS 기초부터 윈도우 내부 구조와 리버싱, 시스템 해킹까지 공부한 내용을 정리해 왔어요.',
-];
+const INTRO = ['개발과 보안 공부 기록'];
 
 /** Newest first. `post` links to a post by its file name without the date. */
 const TIMELINE: { date: string; title: string; detail?: string; href?: string }[] = [
