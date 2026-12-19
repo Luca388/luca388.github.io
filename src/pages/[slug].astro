@@ -8,6 +8,7 @@ import Base from '../layouts/Base.astro';
 import {
 	RESERVED_SLUGS,
 	categoryKey,
+	editorUrl,
 	formatDate,
 	getPosts,
 	postUrl,
@@ -57,7 +58,7 @@ const hasMath = /\$\$|\$[^\s$][^$\n]*\$/.test(
 const KATEX_CSS = `https://cdn.jsdelivr.net/npm/katex@${katex.version}/dist/katex.min.css`;
 ---
 
-<Base title={post.data.title}>
+<Base title={post.data.title} editUrl={editorUrl(post)}>
 	{hasMath && <link slot="head" rel="stylesheet" href={KATEX_CSS} crossorigin="anonymous" />}
 	<article class="post">
 		<header class="post-header">

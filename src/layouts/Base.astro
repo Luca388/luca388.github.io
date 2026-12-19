@@ -8,9 +8,12 @@ import { categoryInfo, getPosts, groupCategories, url } from '../lib/posts';
 interface Props {
 	title?: string;
 	description?: string;
+	/** Where the header's write button goes: a post page opens that post in the web editor. */
+	editUrl?: string;
 }
 
-const { title, description = SITE_DESCRIPTION } = Astro.props;
+const { title, description = SITE_DESCRIPTION, editUrl } = Astro.props;
+const writeLabel = editUrl ? '이 글 수정' : '글쓰기';
 const fullTitle = title ? `${title} - ${SITE_TITLE}` : SITE_TITLE;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const path = Astro.url.pathname;
@@ -100,7 +103,7 @@ const sidebarGroups = groupCategories(await getPosts());
 						))
 					}
 					<!-- shown only in a browser signed in to the web editor (/admin/); see the script below -->
-					<a id="write-link" class="icon-btn" href={url('/admin/')} aria-label="글쓰기" title="글쓰기" hidden>
+					<a id="write-link" class="icon-btn" href={editUrl ?? url('/admin/')} aria-label={writeLabel} title={writeLabel} hidden>
 						<Icon name="pencil" size={16} />
 					</a>
 					<button id="theme-toggle" type="button" aria-label="다크 모드 전환">◐</button>

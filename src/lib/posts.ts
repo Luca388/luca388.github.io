@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { CATEGORIES, CATEGORY_GROUPS, CATEGORY_INFO, type CategoryGroup, type CategoryInfo } from '../consts';
 import { latexDelimiters } from './markdown-fixes.mjs';
@@ -77,6 +77,34 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 /** Prefix a site-relative path with the configured base (none now; the site is at the root). */
 export const url = (path: string) => `${base}${path}`;
+
+/**
+ * Web editor collections by folder, read from public/admin/config.yml so the two can't drift:
+ * each top-level `  - name: …` (or `  - { name: …, … }`) and its `folder:`. The 임시 저장 list
+ * (folder `posts`) holds no post folder of its own, so no post maps to it.
+ */
+const editorCollections = (() => {
+	const byFolder = new Map<string, string>();
+	let name: string | undefined;
+	for (const line of readFileSync('public/admin/config.yml', 'utf8').split('\n')) {
+		const start = line.match(/^ {2}- (?:\{ *)?name: *"?([\w-]+)"?/);
+		if (start) name = start[1];
+		else if (/^ {2}- /.test(line)) name = undefined;
+		const folder = line.match(/^ {2}(?:- \{.*?,| {2}) *folder: *"?([^",}\n]+?)"? *(?:[,}]|$)/)?.[1];
+		if (name && folder) byFolder.set(folder, name);
+	}
+	return byFolder;
+})();
+
+/** The post open in the web editor (/admin/), or the editor's start page if its folder has no collection. */
+export function editorUrl(post: Post) {
+	const parts = post.filePath?.split('/') ?? [];
+	const file = parts.pop()?.replace(/\.md$/, '');
+	const collection = editorCollections.get(parts.join('/'));
+	return collection && file
+		? url(`/admin/#/collections/${collection}/entries/${encodeURIComponent(file)}`)
+		: url('/admin/');
+}
 
 /** URL keys for category and tag pages. */
 export const categoryKey = (category: string) => category.toLowerCase().replace(/[\s/]+/g, '-');
