@@ -205,6 +205,29 @@ const KATEX_CSS = `https://cdn.jsdelivr.net/npm/katex@${katex.version}/dist/kate
 		wrap.append(btn);
 	});
 
+	// A link icon after each heading: clicking it puts the section's address in the URL bar and on
+	// the clipboard, so a section can be shared directly.
+	const ICON_LINK =
+		'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
+	document.querySelectorAll<HTMLHeadingElement>('.prose :is(h1, h2, h3, h4)[id]').forEach((heading) => {
+		const link = document.createElement('a');
+		link.className = 'heading-anchor';
+		link.href = `#${encodeURIComponent(heading.id)}`;
+		link.setAttribute('aria-label', `'${heading.textContent?.trim()}' 섹션 링크 복사`);
+		link.innerHTML = ICON_LINK;
+		let timer: ReturnType<typeof setTimeout>;
+		link.addEventListener('click', async (e) => {
+			e.preventDefault();
+			history.replaceState(null, '', link.hash);
+			heading.scrollIntoView({ behavior: 'smooth' });
+			await copyText(location.href);
+			link.dataset.copied = '';
+			clearTimeout(timer);
+			timer = setTimeout(() => delete link.dataset.copied, 1500);
+		});
+		heading.append(link);
+	});
+
 	// Floating TOC: shown once the TOC at the top of the post has scrolled out of view.
 	const float = document.querySelector<HTMLElement>('[data-toc-float]');
 	const inlineToc = document.querySelector<HTMLElement>('.toc');

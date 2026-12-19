@@ -1368,6 +1368,41 @@ a:hover {
 	-webkit-box-decoration-break: clone;
 	box-decoration-break: clone;
 }
+/* link next to each heading (added by the script in src/pages/[slug].astro) */
+.heading-anchor {
+	display: inline-flex;
+	vertical-align: middle;
+	margin-left: 0.35em;
+	padding: 2px;
+	border-radius: 4px;
+	color: var(--muted);
+	opacity: 0;
+	transition:
+		opacity 0.15s,
+		color 0.15s;
+}
+.prose :is(h1, h2, h3, h4):hover .heading-anchor,
+.heading-anchor:focus-visible,
+.heading-anchor[data-copied] {
+	opacity: 1;
+}
+.heading-anchor:hover {
+	color: var(--accent);
+}
+.heading-anchor[data-copied] {
+	color: var(--accent);
+}
+.heading-anchor[data-copied]::after {
+	content: '링크 복사됨';
+	margin-left: 4px;
+	font: 500 0.75rem/1.6 var(--font-sans);
+}
+@media (hover: none) {
+	.heading-anchor {
+		opacity: 0.5;
+	}
+}
+
 /* long $$block$$ math scrolls instead of widening the page */
 .prose .katex-display {
 	overflow-x: auto;
