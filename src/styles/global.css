@@ -7,6 +7,7 @@
 	--accent: #0b6bcb;
 	--accent-soft: #e6f0fa;
 	--code-bg: #f6f8fa;
+	--mark: #ffec9e;
 	--font-sans: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR',
 		'Segoe UI', sans-serif;
 	--font-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
@@ -22,6 +23,7 @@
 	--accent: #6cb4ff;
 	--accent-soft: #1b2b3d;
 	--code-bg: #0d1117;
+	--mark: #5c4a17;
 	color-scheme: dark;
 }
 
@@ -1356,6 +1358,15 @@ a:hover {
 	.copy-btn {
 		opacity: 1;
 	}
+}
+/* ==highlighter== (src/lib/markdown-fixes.mjs) */
+.prose mark {
+	background: var(--mark);
+	color: inherit;
+	padding: 0.05em 0.15em;
+	border-radius: 3px;
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
 }
 /* long $$block$$ math scrolls instead of widening the page */
 .prose .katex-display {

@@ -44,7 +44,21 @@ export function markdownFixes() {
 			}),
 		);
 
-	const fixMarkdown = (markdown) => koreanBold(latexDelimiters(markdown));
+	/**
+	 * Highlighter: ==text== becomes <mark>text</mark> (Obsidian and Typora write it that way).
+	 * Not inside math, not next to another = or an ASCII letter/digit, so `a==b` in prose stays as is.
+	 */
+	const MARK = /(?<![=\w\\])==(?![\s=])((?:(?!==)[^\n])+?)(?<![\s\\])==(?![=\w])/g;
+	const MATH_SPAN = /(\$\$[\s\S]+?\$\$|(?<![\\$])\$[^$\n]+?\$)/;
+	const highlight = (markdown) =>
+		outsideCode(markdown, (text) =>
+			text
+				.split(MATH_SPAN)
+				.map((part, i) => (i % 2 ? part : part.replace(MARK, '<mark>$1</mark>')))
+				.join(''),
+		);
+
+	const fixMarkdown = (markdown) => highlight(koreanBold(latexDelimiters(markdown)));
 
 	/**
 	 * Takes the math out of (fixed) Markdown, leaving @@math<n>@@ in its place, for renderers that
@@ -63,10 +77,10 @@ export function markdownFixes() {
 		return { text, math };
 	};
 
-	return { latexDelimiters, koreanBold, fixMarkdown, protectMath };
+	return { latexDelimiters, koreanBold, highlight, fixMarkdown, protectMath };
 }
 
-export const { latexDelimiters, koreanBold, fixMarkdown, protectMath } = markdownFixes();
+export const { latexDelimiters, koreanBold, highlight, fixMarkdown, protectMath } = markdownFixes();
 
 /**
  * Image links (`](../images/…)`, `](../../images/…)`) point at posts/images/ from wherever the post is,

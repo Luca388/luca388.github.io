@@ -7,6 +7,7 @@
 	--border: #e3e3df;
 	--accent: #0b6bcb;
 	--code-bg: #f6f8fa;
+	--mark: #ffec9e;
 	color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -18,6 +19,7 @@
 		--border: #2c3035;
 		--accent: #6cb4ff;
 		--code-bg: #0d1117;
+		--mark: #5c4a17;
 		color-scheme: dark;
 	}
 }
@@ -127,4 +129,11 @@ pre code {
 	overflow-x: auto;
 	overflow-y: hidden;
 	padding: 4px 0;
+}
+
+mark {
+	background: var(--mark);
+	color: inherit;
+	padding: 0.05em 0.15em;
+	border-radius: 3px;
 }
