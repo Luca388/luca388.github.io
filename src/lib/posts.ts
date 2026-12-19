@@ -197,8 +197,8 @@ export function groupByCategory(posts: Post[]) {
 	const listedKeys = new Set(listed.map(([key]) => key));
 	return [...listed, ...[...groups].filter(([key]) => !listedKeys.has(key))];
 }
-/** Icon of a category. */
-export const categoryInfo = (label: string): CategoryInfo => CATEGORY_INFO[label] ?? { icon: 'folder' };
+/** Icon and description of a category. */
+export const categoryInfo = (label: string): CategoryInfo => CATEGORY_INFO[label] ?? { icon: 'folder', description: '' };
 
 /** Where a category is shown: its group, and within it its stream (shown as a subheading), if any. */
 export interface Placement {

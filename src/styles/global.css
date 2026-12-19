@@ -496,6 +496,11 @@ a:hover {
 	font-size: 1.15rem;
 	margin: 0;
 }
+.cat-group-head p {
+	margin: 0;
+	color: var(--muted);
+	font-size: 0.88rem;
+}
 .cat-grid {
 	list-style: none;
 	padding: 0;
@@ -561,6 +566,12 @@ a:hover {
 	font-weight: 400;
 	font-variant-numeric: tabular-nums;
 }
+.cat-desc {
+	margin-top: 2px;
+	color: var(--muted);
+	font-size: 0.84rem;
+	line-height: 1.5;
+}
 /* study notes: same cards, more compact, in streams */
 .cat-stream + .cat-stream {
 	margin-top: 14px;
@@ -599,6 +610,9 @@ a:hover {
 	width: 17px;
 	height: 17px;
 }
+.cat-group-study .cat-desc {
+	display: none;
+}
 
 /* category page */
 .cat-header {
@@ -620,6 +634,10 @@ a:hover {
 	color: var(--muted);
 	font-size: 0.82rem;
 	font-family: var(--font-mono);
+}
+.cat-lead {
+	margin: 4px 0 0;
+	color: var(--muted);
 }
 .empty-state {
 	padding: 22px 24px;
