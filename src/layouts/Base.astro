@@ -64,7 +64,8 @@ const sidebarGroups = groupCategories(await getPosts());
 				try {
 					theme = localStorage.getItem('theme');
 				} catch {}
-				theme ??= matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+				// light unless the visitor switched to dark with the toggle
+				if (theme !== 'dark') theme = 'light';
 				document.documentElement.dataset.theme = theme;
 				// wide windows only: whether the sidebar column is shown (open unless closed before)
 				let sidebar;

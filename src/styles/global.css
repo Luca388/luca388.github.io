@@ -15,15 +15,15 @@
 }
 
 :root[data-theme='dark'] {
-	--bg: #111315;
-	--surface: #1a1d20;
-	--text: #e6e6e3;
-	--muted: #9aa0a6;
-	--border: #2c3035;
-	--accent: #6cb4ff;
-	--accent-soft: #1b2b3d;
-	--code-bg: #0d1117;
-	--mark: #5c4a17;
+	--bg: #22262b;
+	--surface: #2b3036;
+	--text: #e8e8e5;
+	--muted: #a4aab1;
+	--border: #3a4047;
+	--accent: #7bbcff;
+	--accent-soft: #2a3a4d;
+	--code-bg: #1c2025;
+	--mark: #6b5a24;
 	color-scheme: dark;
 }
 
