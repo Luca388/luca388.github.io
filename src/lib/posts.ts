@@ -106,6 +106,15 @@ export function editorUrl(post: Post) {
 		: url('/admin/');
 }
 
+/** A new post in the category's folder in the web editor, or the editor's start page if it has no collection. */
+export function editorNewPostUrl(category: string) {
+	const collection = [...editorCollections].find(([folder]) => {
+		const name = folder.split('/').at(-1)!;
+		return (CATEGORIES[name] ?? name) === category;
+	})?.[1];
+	return collection ? url(`/admin/#/collections/${collection}/new`) : url('/admin/');
+}
+
 /** URL keys for category and tag pages. */
 export const categoryKey = (category: string) => category.toLowerCase().replace(/[\s/]+/g, '-');
 export const tagKey = (tag: string) => tag.toLowerCase().replace(/\s+/g, '-');

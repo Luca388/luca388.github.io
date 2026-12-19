@@ -15,7 +15,7 @@ interface Props {
 }
 
 const { title, description = SITE_DESCRIPTION, ogType = 'website', editUrl } = Astro.props;
-const writeLabel = editUrl ? '이 글 수정' : '글쓰기';
+const writeLabel = editUrl?.includes('/entries/') ? '이 글 수정' : '글쓰기';
 const fullTitle = title ? `${title} - ${SITE_TITLE}` : SITE_TITLE;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const path = Astro.url.pathname;
