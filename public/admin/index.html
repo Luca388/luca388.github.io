@@ -23,6 +23,35 @@
 	</head>
 	<body>
 		<!-- Web editor for posts/ (Sveltia CMS). Settings are in config.yml next to this file. -->
+		<script>
+			// Editor settings, set before Sveltia starts (it reads them once):
+			// - Saving keeps the post open instead of going back to the list
+			//   (Sveltia's "Close the editor after saving a draft", turned off on every visit).
+			try {
+				const prefs = JSON.parse(localStorage.getItem('sveltia-cms.prefs') ?? '{}') ?? {};
+				localStorage.setItem('sveltia-cms.prefs', JSON.stringify({ ...prefs, closeOnSave: false }));
+			} catch {}
+			// - Sveltia's own "Sync Scrolling" is off: it can only match the body field as a whole, so it
+			//   drifts on long posts. The script further down keeps the two panes in step line by line.
+			//   The setting lives in the ui-settings store of each repository's IndexedDB database.
+			indexedDB.databases?.().then((list) =>
+				list.forEach(({ name }) => {
+					const open = indexedDB.open(name);
+					open.onsuccess = () => {
+						const db = open.result;
+						if (!db.objectStoreNames.contains('ui-settings')) return db.close();
+						const tx = db.transaction('ui-settings', 'readwrite');
+						const store = tx.objectStore('ui-settings');
+						const get = store.get('entry-view');
+						get.onsuccess = () => {
+							const value = get.result && typeof get.result === 'object' ? get.result : {};
+							if (value.syncScrolling !== false) store.put({ ...value, syncScrolling: false }, 'entry-view');
+						};
+						tx.oncomplete = tx.onerror = tx.onabort = () => db.close();
+					};
+				}),
+			).catch(() => {});
+		</script>
 		<script src="https://unpkg.com/@sveltia/cms@0.262.1/dist/sveltia-cms.js"></script>
 		<!-- For the preview: KaTeX (same version as the site) and the site's Markdown fixes -->
 		<script src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js"></script>
@@ -37,16 +66,46 @@
 			(() => {
 				const { h, marked, DOMPurify, katex, markdownFixes } = window;
 
+				// Each top-level block of the preview gets data-line: the line of the body it starts on
+				// (counted from 0), so the scroll sync below can line the two panes up block by block.
+				const template = document.createElement('template');
+				function blocksWithLines(text, math) {
+					const newlines = (part) => part.split('\n').length - 1;
+					// protectMath put each formula on one line: count its lines back in
+					const mathLines = (part) =>
+						[...part.matchAll(/@@math(\d+)@@/g)].reduce((sum, [, n]) => sum + newlines(math[Number(n)].tex), 0);
+					let pos = 0;
+					let line = 0;
+					return marked
+						.lexer(text, { gfm: true })
+						.map((token) => {
+							const at = text.indexOf(token.raw, pos);
+							const start = at < 0 ? pos : at;
+							const skipped = text.slice(pos, start);
+							line += newlines(skipped) + mathLines(skipped);
+							pos = start + token.raw.length;
+							const first = line;
+							line += newlines(token.raw) + mathLines(token.raw);
+							const html = marked.parser([token], { gfm: true });
+							if (!html.trim()) return '';
+							template.innerHTML = html;
+							template.content.firstElementChild?.setAttribute('data-line', first);
+							return template.innerHTML;
+						})
+						.join('');
+				}
+
 				function renderBody(markdown, getAsset) {
 					const { text, math } = markdownFixes.protectMath(markdownFixes.fixMarkdown(markdown));
-					const html = DOMPurify.sanitize(marked.parse(text, { gfm: true }));
-					// a formula alone in its paragraph is a block, as on the site
-					const withMath = html.replace(/<p[^>]*>@@math(\d+)@@<\/p>|@@math(\d+)@@/g, (_, block, inline) =>
-						katex.renderToString(math[Number(block ?? inline)].tex, {
+					const html = DOMPurify.sanitize(blocksWithLines(text, math));
+					// a formula alone in its paragraph is a block, as on the site (keeping the block's data-line)
+					const withMath = html.replace(/<p([^>]*)>@@math(\d+)@@<\/p>|@@math(\d+)@@/g, (_, attrs, block, inline) => {
+						const rendered = katex.renderToString(math[Number(block ?? inline)].tex, {
 							displayMode: block !== undefined,
 							throwOnError: false,
-						}),
-					);
+						});
+						return block !== undefined ? rendered.replace(/^<span/, `<span${attrs}`) : rendered;
+					});
 					// ../images/… paths through the editor, which knows saved and not-yet-saved files
 					const doc = new DOMParser().parseFromString(withMath, 'text/html');
 					doc.querySelectorAll('img[src]').forEach((img) => {
@@ -77,6 +136,155 @@
 				['dev', 'ctf', 'bugbounty', 'docs', 'papers', 'contests', 'cs', 'security', 'db', 'language', 'algorithm', 'math', 'ai', 'drafts'].forEach(
 					(name) => CMS.registerPreviewTemplate(name, PostPreview),
 				);
+			})();
+
+			// Scroll sync between the editor (left) and the preview (right), line by line: each preview
+			// block knows the body line it starts on (data-line, above), and a hidden copy of the Markdown
+			// box tells where that line sits on the left. Between two such points the panes move
+			// proportionally, and both reach the bottom together. Whichever pane you scroll leads.
+			// (Sveltia's own sync is turned off at the top of this page.) In rich text mode, where there
+			// is no Markdown box, the panes just move proportionally.
+			(() => {
+				const lead = { side: 'editor' }; // the pane the user scrolled last
+				const expected = { editor: null, preview: null }; // scroll positions we set ourselves
+
+				function panes() {
+					const section = document.querySelector('section[data-key-path="body"]');
+					const frame = [...document.querySelectorAll('iframe')].find((f) => f.contentDocument?.querySelector('.prose'));
+					const view = frame?.contentDocument.scrollingElement;
+					if (!section || !view) return null;
+					let editor = section.parentElement;
+					while (editor && !/auto|scroll/.test(getComputedStyle(editor).overflowY)) editor = editor.parentElement;
+					if (!editor) return null;
+					const textarea = [...section.querySelectorAll('textarea')].find((t) => t.getClientRects().length);
+					return { editor, view, textarea, doc: frame.contentDocument };
+				}
+
+				// where each line of the Markdown box starts, from the top of the box
+				const mirror = document.createElement('div');
+				mirror.setAttribute('aria-hidden', 'true');
+				let mirrorKey = '';
+				let lineTops = [];
+				const COPIED = ['boxSizing', 'width', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'borderTopWidth',
+					'borderRightWidth', 'borderBottomWidth', 'borderLeftWidth', 'borderStyle', 'fontFamily', 'fontSize', 'fontWeight',
+					'fontStyle', 'fontFeatureSettings', 'letterSpacing', 'wordSpacing', 'lineHeight', 'tabSize', 'textIndent',
+					'whiteSpace', 'wordBreak', 'overflowWrap', 'textTransform'];
+				function linePositions(textarea) {
+					const style = getComputedStyle(textarea);
+					const key = `${style.width}|${style.font}|${textarea.value}`;
+					if (key === mirrorKey) return lineTops;
+					if (!mirror.isConnected) document.body.append(mirror);
+					COPIED.forEach((name) => (mirror.style[name] = style[name]));
+					Object.assign(mirror.style, { position: 'absolute', top: '0', left: '-99999px', visibility: 'hidden', height: 'auto', overflow: 'hidden' });
+					mirror.replaceChildren(
+						...textarea.value.split('\n').map((text) => {
+							const line = document.createElement('div');
+							line.textContent = text || '\u200b';
+							return line;
+						}),
+					);
+					const border = parseFloat(style.borderTopWidth) || 0;
+					lineTops = [...mirror.children].map((line) => line.offsetTop + border);
+					mirrorKey = key;
+					return lineTops;
+				}
+
+				// matching scroll positions [editor, preview], increasing on both sides
+				function anchors({ editor, view, textarea, doc }) {
+					const editorEnd = editor.scrollHeight - editor.clientHeight;
+					const previewEnd = view.scrollHeight - view.clientHeight;
+					const points = [[0, 0]];
+					if (textarea) {
+						const tops = linePositions(textarea);
+						const boxTop = textarea.getBoundingClientRect().top - editor.getBoundingClientRect().top + editor.scrollTop;
+						doc.querySelectorAll('.prose [data-line]').forEach((block) => {
+							const top = tops[Number(block.dataset.line)];
+							const rect = block.getBoundingClientRect(); // relative to the preview frame's viewport
+							if (top === undefined || !rect.height) return;
+							const [e, p] = [boxTop + top, rect.top + view.scrollTop];
+							const [lastE, lastP] = points.at(-1);
+							if (e > lastE && p > lastP && e < editorEnd && p < previewEnd) points.push([e, p]);
+						});
+					}
+					if (editorEnd > points.at(-1)[0] && previewEnd > points.at(-1)[1]) points.push([editorEnd, previewEnd]);
+					return points;
+				}
+
+				// position y on side `from` (0 editor, 1 preview) to the matching position on the other side
+				function follow(points, y, from) {
+					const to = 1 - from;
+					if (y <= points[0][from]) return points[0][to];
+					for (let i = 1; i < points.length; i++) {
+						const [a, b] = [points[i - 1], points[i]];
+						if (y <= b[from]) return a[to] + ((y - a[from]) / (b[from] - a[from])) * (b[to] - a[to]);
+					}
+					return points.at(-1)[to];
+				}
+
+				function scrollTo(side, element, top) {
+					top = Math.round(Math.max(0, top));
+					if (Math.abs(element.scrollTop - top) < 1) return;
+					element.scrollTop = top;
+					expected[side] = element.scrollTop;
+				}
+
+				let frame = 0;
+				function sync() {
+					frame = 0;
+					const found = panes();
+					if (!found) return;
+					const points = anchors(found);
+					if (lead.side === 'editor') scrollTo('preview', found.view, follow(points, found.editor.scrollTop, 0));
+					else scrollTo('editor', found.editor, follow(points, found.view.scrollTop, 1));
+				}
+				const later = () => (frame ||= requestAnimationFrame(sync));
+
+				// a scroll we did not cause makes that pane the lead
+				function scrolled(side, element) {
+					const ours = expected[side] !== null && Math.abs(element.scrollTop - expected[side]) < 2;
+					expected[side] = null;
+					if (ours) return;
+					lead.side = side;
+					later();
+				}
+
+				const inBody = (target) => target?.closest?.('section[data-key-path="body"]');
+				document.addEventListener(
+					'scroll',
+					(event) => {
+						if (event.target instanceof Element && event.target.querySelector('section[data-key-path="body"]')) {
+							scrolled('editor', event.target);
+						}
+					},
+					true,
+				);
+				// typing leads from the editor, so the left side never jumps while writing
+				document.addEventListener('input', (event) => inBody(event.target) && (lead.side = 'editor'), true);
+				window.addEventListener('resize', later);
+
+				// the preview frame: its scrolling, and redraws and loaded images that move its blocks
+				const watched = new WeakSet();
+				function watch(iframe) {
+					const hook = () => {
+						const doc = iframe.contentDocument;
+						if (!doc || watched.has(doc)) return;
+						watched.add(doc);
+						doc.addEventListener('scroll', () => scrolled('preview', doc.scrollingElement), { passive: true });
+						doc.addEventListener('load', later, true);
+						new MutationObserver(later).observe(doc, { childList: true, subtree: true, characterData: true });
+						later();
+					};
+					iframe.addEventListener('load', hook);
+					hook();
+				}
+				new MutationObserver((records) => {
+					for (const { addedNodes } of records) {
+						for (const node of addedNodes) {
+							if (node.nodeName === 'IFRAME') watch(node);
+							else if (node.querySelectorAll) node.querySelectorAll('iframe').forEach(watch);
+						}
+					}
+				}).observe(document.body, { childList: true, subtree: true });
 			})();
 
 			// Photos uploaded in the "사진 올리기" field go into the body on save: each fills the next
