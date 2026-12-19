@@ -8,6 +8,7 @@ const bundle = url('/pagefind/');
 ---
 
 <Base title="검색">
+	<meta slot="head" name="robots" content="noindex" />
 	<h1 class="page-title">검색</h1>
 	<link rel="stylesheet" href={`${bundle}pagefind-ui.css`} />
 	<div id="search" data-bundle={bundle} data-base-url={baseUrl}></div>

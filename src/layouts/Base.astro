@@ -8,11 +8,13 @@ import { categoryInfo, getPosts, groupCategories, url } from '../lib/posts';
 interface Props {
 	title?: string;
 	description?: string;
+	/** Open Graph type: posts are articles. */
+	ogType?: 'website' | 'article';
 	/** Where the header's write button goes: a post page opens that post in the web editor. */
 	editUrl?: string;
 }
 
-const { title, description = SITE_DESCRIPTION, editUrl } = Astro.props;
+const { title, description = SITE_DESCRIPTION, ogType = 'website', editUrl } = Astro.props;
 const writeLabel = editUrl ? '이 글 수정' : '글쓰기';
 const fullTitle = title ? `${title} - ${SITE_TITLE}` : SITE_TITLE;
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -39,7 +41,7 @@ const sidebarGroups = groupCategories(await getPosts());
 		<link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
 		<link rel="alternate" type="application/rss+xml" title={SITE_TITLE} href={url('/rss.xml')} />
 		<link rel="sitemap" href={url('/sitemap-index.xml')} />
-		<meta property="og:type" content="website" />
+		<meta property="og:type" content={ogType} />
 		<meta property="og:title" content={fullTitle} />
 		<meta property="og:description" content={description} />
 		<meta property="og:url" content={canonical} />

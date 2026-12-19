@@ -20,7 +20,10 @@ const legacyPages = new Set(
 export default defineConfig({
 	site: 'https://luca388.github.io',
 	trailingSlash: 'always',
-	integrations: [sitemap({ filter: (page) => !legacyPages.has(page) })],
+	// The search page has nothing to index until a visitor types, so it stays out too.
+	integrations: [
+		sitemap({ filter: (page) => !legacyPages.has(page) && page !== 'https://luca388.github.io/search/' }),
+	],
 	// No Astro toolbar at the bottom of pages on the local dev server.
 	devToolbar: { enabled: false },
 	markdown: {
