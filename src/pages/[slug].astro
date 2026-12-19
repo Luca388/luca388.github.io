@@ -267,10 +267,24 @@ const KATEX_CSS = `https://cdn.jsdelivr.net/npm/katex@${katex.version}/dist/kate
 				setOpen(false);
 			}
 			const line = innerHeight / 5;
+			const tops = targets.map((el) => el?.getBoundingClientRect().top ?? Infinity);
 			let current = -1;
-			targets.forEach((el, i) => {
-				if (el && el.getBoundingClientRect().top <= line) current = i;
+			tops.forEach((top, i) => {
+				if (top <= line) current = i;
 			});
+			// The section just opened (the one in the address) wins while it is still at the top of the
+			// window: otherwise a heading right below it, also above the line, would be marked instead.
+			// Near the end of the post the last sections can never scroll up to the line, so at the
+			// bottom of the page it wins anywhere on screen, and else the last heading on screen does.
+			const atBottom = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+			const onScreen = (i: number) => tops[i] >= -2 && tops[i] < innerHeight;
+			const hash = decodeURIComponent(location.hash.slice(1));
+			const linked = targets.findIndex((el) => el?.id === hash);
+			if (linked >= 0 && onScreen(linked) && (tops[linked] <= line || atBottom)) current = linked;
+			else if (atBottom)
+				tops.forEach((_, i) => {
+					if (i > current && onScreen(i)) current = i;
+				});
 			const next = links[current];
 			if (next === active) return;
 			active?.removeAttribute('aria-current');
