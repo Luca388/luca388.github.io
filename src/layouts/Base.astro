@@ -45,6 +45,22 @@ const sidebarGroups = groupCategories(await getPosts());
 		<meta property="og:title" content={fullTitle} />
 		<meta property="og:description" content={description} />
 		<meta property="og:url" content={canonical} />
+		<meta property="og:site_name" content={SITE_TITLE} />
+		{
+			// Site name for search results (Google reads it from the home page): "Luca", not the domain.
+			path === url('/') && (
+				<script
+					type="application/ld+json"
+					set:html={JSON.stringify({
+						'@context': 'https://schema.org',
+						'@type': 'WebSite',
+						name: SITE_TITLE,
+						alternateName: 'luca388.github.io',
+						url: new URL(url('/'), Astro.site).href,
+					})}
+				/>
+			)
+		}
 		{
 			ADSENSE_CLIENT && (
 				<>
