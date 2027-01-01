@@ -1,6 +1,6 @@
 ---
 import { render } from 'astro:content';
-import katex from 'katex';
+import katexCss from 'katex/dist/katex.min.css?url';
 import { latexDelimiters } from '../lib/markdown-fixes.mjs';
 import Icon from '../components/Icon.astro';
 import PostMeta from '../components/PostMeta.astro';
@@ -51,16 +51,15 @@ const { Content, headings } = await render(post);
 // the leading `# heading` is already shown as the page title
 const bodyHeadings = post.data.titleFromBody ? headings.slice(1) : headings;
 const toc = bodyHeadings.filter((h) => h.depth >= 1 && h.depth <= 3);
-// KaTeX styles only for posts with $math$ (or \( \), \[ \]) outside code (see src/lib/katex.mjs);
-// same version as the renderer.
+// KaTeX styles only for posts with $math$ (or \( \), \[ \]) outside code (see src/lib/katex.mjs),
+// served from the blog itself out of the same package as the renderer.
 const hasMath = /\$\$|\$[^\s$][^$\n]*\$/.test(
 	latexDelimiters(post.body ?? '').replace(/```[\s\S]*?```|`[^`\n]*`|^(?: {4}|\t).*$/gm, ''),
 );
-const KATEX_CSS = `https://cdn.jsdelivr.net/npm/katex@${katex.version}/dist/katex.min.css`;
 ---
 
 <Base title={post.data.title} description={excerpt(post, 150) || undefined} ogType="article" editUrl={editorUrl(post)}>
-	{hasMath && <link slot="head" rel="stylesheet" href={KATEX_CSS} crossorigin="anonymous" />}
+	{hasMath && <link slot="head" rel="stylesheet" href={katexCss} />}
 	<article class="post">
 		<header class="post-header">
 			<a class="chip" href={url(`/categories/${categoryKey(post.data.category)}/`)}>

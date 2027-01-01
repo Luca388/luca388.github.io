@@ -24,6 +24,8 @@ export default defineConfig({
 	integrations: [
 		sitemap({ filter: (page) => !legacyPages.has(page) && page !== 'https://luca388.github.io/search/' }),
 	],
+	// Fetch a page as soon as its link is hovered or touched, so it opens without a wait.
+	prefetch: { prefetchAll: true },
 	// No Astro toolbar at the bottom of pages on the local dev server.
 	devToolbar: { enabled: false },
 	markdown: {

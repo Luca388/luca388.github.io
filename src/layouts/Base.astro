@@ -1,4 +1,6 @@
 ---
+// Korean web font, split into small files: a page downloads only the ones its characters are in.
+import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
 import '../styles/global.css';
 import Avatar from '../components/Avatar.astro';
 import Icon from '../components/Icon.astro';
@@ -94,6 +96,7 @@ const sidebarGroups = groupCategories(await getPosts());
 		<slot name="head" />
 	</head>
 	<body>
+		<a class="skip-link" href="#main-content">본문으로 바로가기</a>
 		<header class="site-header">
 			<div class="header-inner">
 				<div class="header-start">
@@ -190,7 +193,7 @@ const sidebarGroups = groupCategories(await getPosts());
 			</aside>
 			<div class="sidebar-backdrop" data-sidebar-close></div>
 			<div class="content">
-				<main class="container">
+				<main class="container" id="main-content" tabindex="-1">
 					<slot />
 				</main>
 				<footer class="site-footer container">
