@@ -3,6 +3,7 @@
 // \( \) and \[ \] are turned into $ and $$ beforehand (src/lib/markdown-fixes.mjs).
 // Post pages with math load the KaTeX styles (src/pages/[slug].astro).
 import katex from 'katex';
+import { onOwnLine } from './markdown-fixes.mjs';
 
 const render = (tex, displayMode) =>
 	katex.renderToString(tex, { displayMode, throwOnError: false, output: 'htmlAndMathml' });
@@ -33,6 +34,8 @@ export const katexPlugin = {
 			ctx.replaceNode(node, { type: 'text', value: ctx.source.slice(start.offset, end.offset) });
 			return;
 		}
-		ctx.replaceNode(node, { type: 'html', value: render(node.value, false) });
+		const { start, end } = node.position ?? {};
+		const display = start != null && end != null && onOwnLine(ctx.source, start.offset, end.offset);
+		ctx.replaceNode(node, { type: 'html', value: render(node.value, display) });
 	},
 };

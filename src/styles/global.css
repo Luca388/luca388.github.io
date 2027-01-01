@@ -1440,6 +1440,12 @@ main:focus {
 	overflow-y: hidden;
 	padding: 4px 0;
 }
+/* the same for <math> pasted straight into a post */
+.prose > math[display='block'] {
+	max-width: 100%;
+	overflow-x: auto;
+	overflow-y: hidden;
+}
 
 /* shiki dual themes: light is inline, dark comes from CSS variables */
 :root[data-theme='dark'] .astro-code,

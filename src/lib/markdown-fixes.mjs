@@ -61,6 +61,15 @@ export function markdownFixes() {
 	const fixMarkdown = (markdown) => highlight(koreanBold(latexDelimiters(markdown)));
 
 	/**
+	 * $$…$$ with a line to itself (a list marker or > before it is fine) is a block formula, also where
+	 * Markdown calls it inline: on a list item's own line, or under a line of text.
+	 */
+	const onOwnLine = (source, start, end) =>
+		source.startsWith('$$', start) &&
+		/(?:^|\n)[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+)?$/.test(source.slice(0, start)) &&
+		/^[ \t]*(?:\r?\n|$)/.test(source.slice(end));
+
+	/**
 	 * Takes the math out of (fixed) Markdown, leaving @@math<n>@@ in its place, for renderers that
 	 * would otherwise read _ and * inside it as emphasis. Same rule as src/lib/katex.mjs: a single-$
 	 * pair with a space just inside or a digit right after ("$5 … $10") is not math.
@@ -69,18 +78,18 @@ export function markdownFixes() {
 	const protectMath = (markdown) => {
 		const math = [];
 		const text = outsideCode(markdown, (part) =>
-			part.replace(MATH, (_, block, inline) => {
-				math.push({ tex: block ?? inline, display: block !== undefined });
+			part.replace(MATH, (match, block, inline, offset) => {
+				math.push({ tex: block ?? inline, display: onOwnLine(part, offset, offset + match.length) });
 				return `@@math${math.length - 1}@@`;
 			}),
 		);
 		return { text, math };
 	};
 
-	return { latexDelimiters, koreanBold, highlight, fixMarkdown, protectMath };
+	return { latexDelimiters, koreanBold, highlight, fixMarkdown, onOwnLine, protectMath };
 }
 
-export const { latexDelimiters, koreanBold, highlight, fixMarkdown, protectMath } = markdownFixes();
+export const { latexDelimiters, koreanBold, highlight, fixMarkdown, onOwnLine, protectMath } = markdownFixes();
 
 /**
  * Image links (`](../images/…)`, `](../../images/…)`) point at posts/images/ from wherever the post is,

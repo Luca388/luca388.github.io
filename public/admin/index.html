@@ -98,10 +98,10 @@
 				function renderBody(markdown, getAsset) {
 					const { text, math } = markdownFixes.protectMath(markdownFixes.fixMarkdown(markdown));
 					const html = DOMPurify.sanitize(blocksWithLines(text, math));
-					// a formula alone in its paragraph is a block, as on the site (keeping the block's data-line)
+					// a formula alone in its paragraph or on its line is a block, as on the site (keeping the block's data-line)
 					const withMath = html.replace(/<p([^>]*)>@@math(\d+)@@<\/p>|@@math(\d+)@@/g, (_, attrs, block, inline) => {
 						const rendered = katex.renderToString(math[Number(block ?? inline)].tex, {
-							displayMode: block !== undefined,
+							displayMode: block !== undefined || math[Number(inline)].display,
 							throwOnError: false,
 						});
 						return block !== undefined ? rendered.replace(/^<span/, `<span${attrs}`) : rendered;
