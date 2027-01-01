@@ -22,6 +22,12 @@ export type Post = Omit<Entry, 'data'> & {
 	};
 };
 
+/**
+ * Invisible control characters (slides paste a vertical tab for a line break) become spaces.
+ * XML does not allow them: a single one in a title makes the whole RSS feed unreadable.
+ */
+const withoutControls = (text: string) => text.replace(/[\u0000-\u001f\u007f]+/g, ' ');
+
 /** `# 제목` on the first line of the body. */
 export const leadingTitle = (body: string) => body.trimStart().match(/^#[ \t]+([^\n]+?)[ \t#]*(?:\n|$)/)?.[1];
 
@@ -64,9 +70,9 @@ function resolve(entry: Entry): Post {
 
 	// `||`, not `??`: the web editor can leave an empty title.
 	const heading = leadingTitle(entry.body ?? '');
-	const title = entry.data.title || heading || rest.trim();
+	const title = withoutControls(entry.data.title || heading || rest).trim();
 	// Hide the leading heading when it is the title, so the title isn't shown twice.
-	const titleFromBody = heading !== undefined && heading.trim() === title.trim();
+	const titleFromBody = heading !== undefined && withoutControls(heading).trim() === title;
 	return {
 		...entry,
 		data: { ...entry.data, title, date, category, slug, legacySlug, titleFromBody },
@@ -162,6 +168,7 @@ export function excerpt(post: Post, length = 120) {
 		.replace(/\s+/g, ' ')
 		.replace(/\u0000(\d+)\u0000/g, (_, i: string) => math[Number(i)])
 		.trim();
+	text = withoutControls(text);
 	return text.length > length ? `${text.slice(0, length).trimEnd()}…` : text;
 }
 
