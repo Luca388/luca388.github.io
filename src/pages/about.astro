@@ -1,137 +1,108 @@
 ---
+/** 소개: a one-page résumé. Printing it (or saving as PDF) leaves out the header and sidebar. */
 import Avatar from '../components/Avatar.astro';
 import Icon from '../components/Icon.astro';
 import Base from '../layouts/Base.astro';
-import { AUTHOR, GITHUB_URL } from '../consts';
-import { categoryInfo, formatDate, getPosts, groupByCategory, groupByTag, postUrl, url } from '../lib/posts';
+import { AUTHOR, GITHUB_URL, SITE_DESCRIPTION } from '../consts';
+import { url } from '../lib/posts';
 
 // ── 직접 고쳐 쓰는 부분 ──────────────────────────────────────────────
-const INTRO = ['개발과 보안 공부 기록'];
+const SUMMARY = '시스템 보안과 웹 해킹을 공부하며, 직접 만들고 재현해 본 것을 기록합니다.';
 
-/** Newest first. `post` links to a post by its file name without the date. */
-const TIMELINE: { date: string; title: string; detail?: string; href?: string }[] = [
-	{ date: '2026.10.31', title: 'Knights Frontier 3기 입단', detail: '6개 카테고리로 블로그 개편' },
-	{ date: '2026.09', title: 'Astro로 블로그 이전', detail: 'Jekyll 테마에서 직접 만든 Astro 블로그로' },
+interface Item {
+	title: string;
+	href?: string;
+	detail?: string;
+	when?: string;
+}
+
+/** In display order, newest first within each. 논문은 { title: 'Publications', items: [...] }을 맨 위에 넣으면 돼요. */
+const SECTIONS: { title: string; items: Item[] }[] = [
+	{
+		title: 'Education',
+		items: [{ title: '컴퓨터공학 학사과정', detail: '편입', when: '2026 – 현재' }],
+	},
+	{
+		title: 'Experience',
+		items: [{ title: 'Knights Frontier 3기', detail: '보안 분석, 개발, 기술 문서 작성 미션 수행', when: '2026.10 – 현재' }],
+	},
+	{
+		title: 'Projects',
+		items: [
+			{
+				title: 'go-fileshare',
+				href: 'https://github.com/Luca388/go-fileshare',
+				detail: 'Go로 만든 파일 공유 서버. 파일 검증과 요청 제한을 넣고 GCP에 HTTPS로 배포',
+				when: '2026',
+			},
+			{
+				title: '이 블로그',
+				href: 'https://github.com/Luca388/luca388.github.io',
+				detail: 'Jekyll 테마에서 직접 만든 Astro 블로그로 이전',
+				when: '2026',
+			},
+		],
+	},
+	{
+		title: 'Awards & Certificates',
+		items: [
+			{ title: '카카오 AI TOP 100 본선 진출', detail: 'MCP로 3D 월드를 움직이는 에이전트 개발', when: '2026' },
+			{ title: 'TOEIC 880', when: '2025' },
+			{ title: '네트워크관리사 2급', when: '2024' },
+			{ title: 'SQLD', when: '2023' },
+		],
+	},
+	{
+		title: 'Selected Writing',
+		items: [
+			{
+				title: 'CopyFail 취약점 분석',
+				href: url('/2026-12-18-24cb/'),
+				detail: 'CVE-2026-31431 원인 분석과 PoC 재현',
+				when: '2026.12',
+			},
+			{
+				title: 'The Sandbox is a Suggestion 리뷰',
+				href: url('/2026-11-30-313f/'),
+				detail: 'AI 에이전트 샌드박스를 다룬 DEF CON 34 발표',
+				when: '2026.11',
+			},
+		],
+	},
 ];
 // ────────────────────────────────────────────────────────────────────
-
-const posts = await getPosts();
-const first = posts.at(-1);
-const usedCategories = groupByCategory(posts).filter(([, g]) => g.posts.length).length;
-const tags = groupByTag(posts);
-const topTags = tags.slice(0, 12);
-
-// 관심 분야: the categories with the most posts, each with its most used tags.
-const INTEREST_COUNT = 4;
-const interests = groupByCategory(posts)
-	.filter(([, g]) => g.posts.length)
-	.sort((a, b) => b[1].posts.length - a[1].posts.length)
-	.slice(0, INTEREST_COUNT)
-	.map(([key, { label, posts: inCategory }]) => ({
-		href: url(`/categories/${key}/`),
-		icon: categoryInfo(label).icon,
-		title: label,
-		count: inCategory.length,
-		// a tag that just repeats the category name (#DB in DB) says nothing
-		tags: groupByTag(inCategory)
-			.filter(([tag]) => tag !== label.toLowerCase())
-			.slice(0, 4)
-			.map(([, t]) => t.label),
-	}));
-
-const timeline = first
-	? [
-			...TIMELINE,
-			{
-				date: formatDate(first.data.date).replace(/\. ?/g, '.').replace(/\.$/, ''),
-				title: '공부 기록 시작',
-				detail: `첫 글: ${first.data.title}`,
-				href: postUrl(first),
-			},
-		]
-	: TIMELINE;
-
-const stats = [
-	{ label: '글', value: posts.length },
-	{ label: '카테고리', value: usedCategories },
-	{ label: '태그', value: tags.length },
-	{ label: '기록 시작', value: first ? first.data.date.getFullYear() : '-' },
-];
 ---
 
-<Base title="소개" description={INTRO[0]}>
-	<section class="hero about-hero">
-		<Avatar class="avatar" size={96} />
-		<div>
-			<h1>{AUTHOR}</h1>
-			<div class="hero-links">
-				<a href={GITHUB_URL}><Icon name="github" size={16} /> GitHub</a>
-				<a href={url('/rss.xml')}><Icon name="rss" size={16} /> RSS</a>
+<Base title="소개" description={`${SITE_DESCRIPTION}. ${SUMMARY}`}>
+	<div class="resume">
+		<header class="hero">
+			<Avatar class="avatar" size={96} />
+			<div>
+				<h1>{AUTHOR}</h1>
+				<p>{SUMMARY}</p>
+				<div class="hero-links">
+					<a href={GITHUB_URL}><Icon name="github" size={16} /> {GITHUB_URL.replace('https://', '')}</a>
+					<a href={url('/rss.xml')}><Icon name="rss" size={16} /> RSS</a>
+				</div>
 			</div>
-		</div>
-	</section>
-
-	<div class="about-intro">
-		{INTRO.map((line) => <p>{line}</p>)}
+		</header>
+		{
+			SECTIONS.map((section) => (
+				<section>
+					<h2>{section.title}</h2>
+					<ul>
+						{section.items.map(({ title, href, detail, when }) => (
+							<li>
+								<div>
+									<strong>{href ? <a href={href}>{title}</a> : title}</strong>
+									{detail && <p>{detail}</p>}
+								</div>
+								{when && <span class="when">{when}</span>}
+							</li>
+						))}
+					</ul>
+				</section>
+			))
+		}
 	</div>
-
-	<ul class="stat-row">
-		{
-			stats.map((s) => (
-				<li>
-					<strong>{s.value}</strong>
-					<span>{s.label}</span>
-				</li>
-			))
-		}
-	</ul>
-
-	<h2 class="section-title">관심 분야</h2>
-	<ul class="interest-grid">
-		{
-			interests.map((item) => (
-				<li>
-					<a href={item.href}>
-						<span class="cat-icon">
-							<Icon name={item.icon} />
-						</span>
-						<div>
-							<strong>
-								{item.title} <small>글 {item.count}개</small>
-							</strong>
-							{item.tags.length > 0 && <span>{item.tags.map((t) => `#${t}`).join('  ')}</span>}
-						</div>
-					</a>
-				</li>
-			))
-		}
-	</ul>
-
-	<h2 class="section-title">활동 타임라인</h2>
-	<ol class="timeline">
-		{
-			timeline.map((item) => (
-				<li>
-					<time>{item.date}</time>
-					<div>
-						<strong>{item.href ? <a href={item.href}>{item.title}</a> : item.title}</strong>
-						{item.detail && <span>{item.detail}</span>}
-					</div>
-				</li>
-			))
-		}
-	</ol>
-
-	<h2 class="section-title">자주 쓰는 태그</h2>
-	<ul class="tags about-tags">
-		{
-			topTags.map(([key, { label, posts }]) => (
-				<li>
-					<a class="chip" href={url(`/tags/${key}/`)}>
-						#{label} <small>{posts.length}</small>
-					</a>
-				</li>
-			))
-		}
-	</ul>
 </Base>
