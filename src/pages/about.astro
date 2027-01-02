@@ -17,22 +17,29 @@ interface Item {
 /** In display order, newest first within each. */
 const SECTIONS: { title: string; items: Item[] }[] = [
 	{
-		title: 'Publications',
-		items: [
-			{
-				title: '네이티브 대비 WebAssembly 기반 llama.cpp CPU 추론의 성능 손실 요인 분석',
-				href: 'https://github.com/Luca388/llamacpp-wasm-gap',
-				detail: '측정 코드와 데이터 공개',
-			},
-		],
-	},
-	{
 		title: 'Education',
 		items: [{ title: '컴퓨터공학 학사과정', detail: '편입', when: '2026 – 현재' }],
 	},
 	{
 		title: 'Experience',
 		items: [{ title: 'Knights Frontier 3기', detail: '보안 분석, 개발, 기술 문서 작성 미션 수행', when: '2026.10 – 현재' }],
+	},
+	{
+		title: 'Awards',
+		items: [
+			{
+				title: 'KSC 2026 우수논문상',
+				href: 'https://github.com/Luca388/llamacpp-wasm-gap',
+				detail: '네이티브 대비 WebAssembly 기반 llama.cpp CPU 추론의 성능 손실 요인 분석',
+				when: '2026',
+			},
+			{
+				title: '카카오 AI TOP 100 본선 진출',
+				href: url('/2026-11-21-6283/'),
+				detail: 'MCP로 3D 월드를 움직이는 에이전트 개발',
+				when: '2026',
+			},
+		],
 	},
 	{
 		title: 'Projects',
@@ -53,18 +60,6 @@ const SECTIONS: { title: string; items: Item[] }[] = [
 				title: 'go-fileshare',
 				href: 'https://github.com/Luca388/go-fileshare',
 				detail: 'Go로 만든 파일 공유 서버. 파일 검증과 요청 제한을 넣고 GCP에 HTTPS로 배포',
-				when: '2026',
-			},
-		],
-	},
-	{
-		title: 'Awards',
-		items: [
-			{ title: '논문 우수상', detail: 'WebAssembly 기반 llama.cpp 성능 분석' },
-			{
-				title: '카카오 AI TOP 100 본선 진출',
-				href: url('/2026-11-21-6283/'),
-				detail: 'MCP로 3D 월드를 움직이는 에이전트 개발',
 				when: '2026',
 			},
 		],
