@@ -1,0 +1,200 @@
+---
+/** One-page résumé at /cv/, on its own without the blog's header and sidebar. Prints to one A4 page. */
+import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
+import '../styles/global.css';
+import { GITHUB_URL } from '../consts';
+import { url } from '../lib/posts';
+
+// ── 직접 고쳐 쓰는 부분 ── [ ]로 감싼 곳은 아직 비어 있는 칸이고, 노란색으로 보여요.
+const NAME = '[이름]';
+const NAME_EN = '[영문 이름]';
+const SUMMARY = '시스템 보안과 웹 해킹을 공부하며, 직접 만들고 재현해 본 것을 기록합니다.';
+
+interface Item {
+	title: string;
+	href?: string;
+	detail?: string;
+	when?: string;
+}
+
+const SECTIONS: { title: string; items: Item[] }[] = [
+	{
+		title: 'Education',
+		items: [{ title: '컴퓨터공학 학사과정', detail: '[학교 이름] · 편입', when: '2026 – 현재' }],
+	},
+	{
+		title: 'Experience',
+		items: [
+			{ title: 'Knights Frontier 3기', detail: '보안 분석, 개발, 기술 문서 작성 미션 수행', when: '2026.10 – 현재' },
+			{ title: '[연구실 이름]', detail: '[역할과 연구 주제]', when: '2026 – 현재' },
+		],
+	},
+	{
+		title: 'Projects',
+		items: [
+			{
+				title: 'go-fileshare',
+				href: 'https://github.com/Luca388/go-fileshare',
+				detail: 'Go로 만든 파일 공유 서버. 파일 검증과 요청 제한을 넣고 GCP에 HTTPS로 배포',
+				when: '2026',
+			},
+			{ title: '기술 블로그', href: url('/'), detail: 'Astro로 직접 만든 블로그와 웹 에디터', when: '2026' },
+		],
+	},
+	{
+		title: 'Awards & Certificates',
+		items: [
+			{ title: '카카오 AI TOP 100 본선 진출', detail: 'MCP로 3D 월드를 움직이는 에이전트 개발', when: '2026' },
+			{ title: 'TOEIC 880', when: '2025' },
+			{ title: '네트워크관리사 2급', when: '2024' },
+			{ title: 'SQLD', when: '2023' },
+		],
+	},
+	{
+		title: 'Selected Writing',
+		items: [
+			{ title: 'CopyFail 취약점 분석', href: url('/2026-12-18-24cb/'), detail: 'CVE-2026-31431 원인 분석과 PoC 재현', when: '2026.12' },
+			{
+				title: 'The Sandbox is a Suggestion 리뷰',
+				href: url('/2026-11-30-313f/'),
+				detail: 'AI 에이전트 샌드박스를 다룬 DEF CON 34 발표',
+				when: '2026.11',
+			},
+		],
+	},
+];
+
+const LINKS = [
+	{ label: GITHUB_URL.replace('https://', ''), href: GITHUB_URL },
+	{ label: 'luca388.github.io', href: url('/') },
+	{ label: '[이메일]' },
+];
+// ────────────────────────────────────────────────────────────────────
+
+/** Splits out the [blanks] so they can be marked. */
+const parts = (text: string) => text.split(/(\[[^\]]+\])/).filter(Boolean);
+---
+
+<!doctype html>
+<html lang="ko">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="robots" content="noindex" />
+		<title>{NAME}</title>
+		<link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
+	</head>
+	<body>
+		<main class="cv">
+			<header>
+				<h1>{parts(NAME).map((p) => (p.startsWith('[') ? <mark>{p}</mark> : p))}</h1>
+				<p class="en">{parts(NAME_EN).map((p) => (p.startsWith('[') ? <mark>{p}</mark> : p))}</p>
+				<p>{SUMMARY}</p>
+			</header>
+			{
+				SECTIONS.map((section) => (
+					<section>
+						<h2>{section.title}</h2>
+						<ul>
+							{section.items.map(({ title, href, detail, when }) => (
+								<li>
+									<div>
+										<strong>
+											{href ? <a href={href}>{title}</a> : parts(title).map((p) => (p.startsWith('[') ? <mark>{p}</mark> : p))}
+										</strong>
+										{detail && <p>{parts(detail).map((p) => (p.startsWith('[') ? <mark>{p}</mark> : p))}</p>}
+									</div>
+									{when && <time>{when}</time>}
+								</li>
+							))}
+						</ul>
+					</section>
+				))
+			}
+			<section>
+				<h2>Links</h2>
+				<ul class="links">
+					{LINKS.map(({ label, href }) => <li>{href ? <a href={href}>{label}</a> : <mark>{label}</mark>}</li>)}
+				</ul>
+			</section>
+		</main>
+	</body>
+</html>
+
+<style>
+	.cv {
+		max-width: 632px;
+		margin: 0 auto;
+		padding: 64px 16px 80px;
+		font-size: 1rem;
+		line-height: 1.65;
+	}
+	h1 {
+		margin: 0;
+		font-size: 1.75rem;
+		line-height: 1.3;
+	}
+	p {
+		margin: 0;
+		color: var(--muted);
+	}
+	.en {
+		margin-bottom: 12px;
+		color: var(--text);
+	}
+	h2 {
+		margin: 40px 0 12px;
+		padding-bottom: 6px;
+		border-bottom: 1px solid var(--border);
+		font-size: 1rem;
+		letter-spacing: 0;
+	}
+	ul {
+		display: grid;
+		gap: 12px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	li {
+		display: flex;
+		justify-content: space-between;
+		gap: 24px;
+	}
+	.links {
+		gap: 4px;
+	}
+	strong {
+		font-weight: 600;
+	}
+	a {
+		color: inherit;
+		text-decoration: underline;
+		text-decoration-color: var(--muted);
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.22em;
+	}
+	time {
+		flex: none;
+		color: var(--muted);
+		font-variant-numeric: tabular-nums;
+	}
+	mark {
+		background: var(--mark);
+		color: inherit;
+	}
+	@page {
+		size: A4;
+		margin: 14mm;
+	}
+	@media print {
+		.cv {
+			padding: 0;
+			font-size: 10pt;
+			line-height: 1.5;
+		}
+		h2 {
+			margin-top: 20px;
+		}
+	}
+</style>

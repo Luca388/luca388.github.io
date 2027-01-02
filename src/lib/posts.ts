@@ -134,6 +134,7 @@ export const postUrl = (post: Post) => url(`/${post.data.slug}/`);
 /** Top-level paths used by other pages; a post with one of these slugs would be shadowed. */
 export const RESERVED_SLUGS = [
 	'about',
+	'cv',
 	'posts',
 	'categories',
 	'tags',
