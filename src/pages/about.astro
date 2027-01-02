@@ -14,8 +14,18 @@ interface Item {
 	when?: string;
 }
 
-/** In display order, newest first within each. 논문은 { title: 'Publications', items: [...] }을 맨 위에 넣으면 돼요. */
+/** In display order, newest first within each. */
 const SECTIONS: { title: string; items: Item[] }[] = [
+	{
+		title: 'Publications',
+		items: [
+			{
+				title: '네이티브 대비 WebAssembly 기반 llama.cpp CPU 추론의 성능 손실 요인 분석',
+				href: 'https://github.com/Luca388/llamacpp-wasm-gap',
+				detail: '측정 코드와 데이터 공개',
+			},
+		],
+	},
 	{
 		title: 'Education',
 		items: [{ title: '컴퓨터공학 학사과정', detail: '편입', when: '2026 – 현재' }],
@@ -27,12 +37,6 @@ const SECTIONS: { title: string; items: Item[] }[] = [
 	{
 		title: 'Projects',
 		items: [
-			{
-				title: 'llamacpp-wasm-gap',
-				href: 'https://github.com/Luca388/llamacpp-wasm-gap',
-				detail: 'WebAssembly로 돌린 llama.cpp가 네이티브보다 느린 원인을 측정하고 분석한 연구 코드와 데이터',
-				when: '2026',
-			},
 			{
 				title: 'Tapmix',
 				href: 'https://github.com/Luca388/Tapmix',
@@ -56,7 +60,7 @@ const SECTIONS: { title: string; items: Item[] }[] = [
 	{
 		title: 'Awards',
 		items: [
-			{ title: '논문 우수상' },
+			{ title: '논문 우수상', detail: 'WebAssembly 기반 llama.cpp 성능 분석' },
 			{
 				title: '카카오 AI TOP 100 본선 진출',
 				href: url('/2026-11-21-6283/'),
