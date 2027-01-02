@@ -24,12 +24,8 @@ const recent = posts.slice(0, 6);
 		</div>
 	</section>
 
-	<CategoryGroups posts={posts} />
-
-	<Heatmap posts={posts} />
-
 	<h2 class="section-title">최근 글</h2>
-	<ul class="card-grid">
+	<ul class="card-grid recent">
 		{
 			recent.map((post) => (
 				<li class="card">
@@ -49,4 +45,8 @@ const recent = posts.slice(0, 6);
 		}
 	</ul>
 	<a class="more" href={url('/posts/')}>전체 글 {posts.length}개 보기 →</a>
+
+	<CategoryGroups posts={posts} />
+
+	<Heatmap posts={posts} />
 </Base>
