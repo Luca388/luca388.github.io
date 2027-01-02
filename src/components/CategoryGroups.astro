@@ -15,10 +15,7 @@ const groups = groupCategories(posts);
 {
 	groups.map((group) => (
 		<section class:list={['cat-group', `cat-group-${group.key}`]}>
-			<div class="cat-group-head">
-				<Heading class="cat-group-title">{group.label}</Heading>
-				<p>{group.description}</p>
-			</div>
+			<Heading class="cat-group-title">{group.label}</Heading>
 			{(group.streams ?? [{ label: '', categories: group.categories }]).map((stream) => (
 				<div class="cat-stream">
 					{stream.label && <p class="cat-stream-label">{stream.label}</p>}

@@ -521,21 +521,9 @@ main:focus {
 	border-top: none;
 	padding-top: 14px;
 }
-.cat-group-head {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: baseline;
-	gap: 2px 12px;
-	margin-bottom: 12px;
-}
 .cat-group-title {
 	font-size: 1.15rem;
-	margin: 0;
-}
-.cat-group-head p {
-	margin: 0;
-	color: var(--muted);
-	font-size: 0.88rem;
+	margin: 0 0 12px;
 }
 .cat-grid {
 	list-style: none;

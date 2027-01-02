@@ -35,13 +35,11 @@ export const CATEGORY_GROUPS = [
 		key: 'activity',
 		folder: 'Activity',
 		label: 'Activity',
-		description: '직접 만들고, 풀고, 찾고, 읽은 것들의 기록',
 	},
 	{
 		key: 'study',
 		folder: 'Study',
 		label: 'Study Notes',
-		description: '수업과 독학으로 쌓아 온 기초 개념 정리',
 	},
 ] as const;
 
