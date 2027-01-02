@@ -96,6 +96,14 @@ const hasMath = /\$\$|\$[^\s$][^$\n]*\$/.test(
 				</details>
 			)
 		}
+		{
+			/* phones start with it folded, so the post itself is on the first screen */
+			toc.length > 2 && (
+				<script is:inline>
+					if (matchMedia('(max-width: 560px)').matches) document.querySelector('.toc').open = false;
+				</script>
+			)
+		}
 
 		{
 			/* the same contents, following the scroll: on wide windows a column right of the post, in place
