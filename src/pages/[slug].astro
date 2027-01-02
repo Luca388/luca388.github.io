@@ -225,6 +225,33 @@ const hasMath = /\$\$|\$[^\s$][^$\n]*\$/.test(
 		wrap.append(btn);
 	});
 
+	// Block math wider than the post shrinks to fit, but not below a readable size; what is still
+	// too long scrolls sideways, with its right edge faded while there is more to see.
+	const MIN_SCALE = 0.5;
+	const formulas = [...document.querySelectorAll<HTMLElement>('.prose .katex-display')];
+	const markMore = (el: HTMLElement) =>
+		el.toggleAttribute('data-more', el.scrollWidth - el.clientWidth - el.scrollLeft > 4);
+	const fitMath = () => {
+		formulas.forEach((el) => (el.style.fontSize = ''));
+		const ratios = formulas.map((el) => el.clientWidth / el.scrollWidth);
+		formulas.forEach((el, i) => {
+			if (ratios[i] < 1) el.style.fontSize = `${Math.max(MIN_SCALE, ratios[i] - 0.01)}em`;
+		});
+		formulas.forEach(markMore);
+	};
+	if (formulas.length) {
+		formulas.forEach((el) => el.addEventListener('scroll', () => markMore(el), { passive: true }));
+		fitMath();
+		// widths change once the math fonts are in, and with the width of the post (not its height)
+		document.fonts.ready.then(fitMath);
+		let width = 0;
+		new ResizeObserver(([entry]) => {
+			if (entry.contentRect.width === width) return;
+			width = entry.contentRect.width;
+			fitMath();
+		}).observe(document.querySelector('.prose')!);
+	}
+
 	// A link icon after each heading: clicking it puts the section's address in the URL bar and on
 	// the clipboard, so a section can be shared directly.
 	const ICON_LINK =

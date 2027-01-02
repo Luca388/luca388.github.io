@@ -1530,6 +1530,16 @@ main:focus {
 	overflow-y: hidden;
 	padding: 4px 0;
 }
+/* more of it to the right (set by the script in [slug].astro) */
+.prose .katex-display[data-more] {
+	-webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+	mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+}
+@media (max-width: 560px) {
+	.prose :is(ul, ol) {
+		padding-left: 1.5em;
+	}
+}
 /* the same for <math> pasted straight into a post */
 .prose > math[display='block'] {
 	max-width: 100%;
