@@ -244,9 +244,22 @@ const sidebarGroups = groupCategories(await getPosts());
 				toggles.forEach((t) => t.addEventListener('click', toggle));
 				// show the floating button only while the header (and its button) is scrolled out of view
 				const header = document.querySelector('.site-header');
+				// data-reading: scrolling down. On narrow windows it hides the floating buttons, which cover
+				// the text there; scrolling back up a little, or reaching the end, brings them back.
+				let from = scrollY;
 				const onScroll = () => {
 					if (scrollY > header.offsetHeight) root.dataset.scrolled = '';
 					else delete root.dataset.scrolled;
+					const end = root.scrollHeight - innerHeight;
+					const y = Math.min(Math.max(scrollY, 0), end); // iOS scrolls past both ends and bounces back
+					const reading = 'reading' in root.dataset;
+					from = reading ? Math.max(from, y) : Math.min(from, y);
+					if (y >= end - 2) delete root.dataset.reading;
+					else if (Math.abs(y - from) > 12) {
+						if (reading) delete root.dataset.reading;
+						else root.dataset.reading = '';
+						from = y;
+					}
 				};
 				addEventListener('scroll', onScroll, { passive: true });
 				onScroll();

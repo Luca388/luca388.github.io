@@ -1324,6 +1324,18 @@ main:focus {
 	}
 }
 
+/* narrow windows: both floating buttons step aside while scrolling down (data-reading, Base.astro) */
+@media (max-width: 1099.98px) {
+	:root[data-reading] .sidebar-fab:not(:focus-visible),
+	:root[data-reading]:not([data-toc-mode='side']) .toc-float:not([data-open], :has(:focus-visible)) {
+		opacity: 0;
+		visibility: hidden;
+		transition:
+			opacity 0.2s,
+			visibility 0s 0.2s;
+	}
+}
+
 .tags {
 	list-style: none;
 	display: flex;
