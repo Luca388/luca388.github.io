@@ -514,6 +514,9 @@ main:focus {
 	padding: 26px 0 4px;
 	border-top: 1px solid var(--border);
 }
+.more + .cat-group {
+	margin-top: 32px;
+}
 .cat-group + .cat-group {
 	border-top: none;
 	padding-top: 14px;
