@@ -7,8 +7,6 @@ import { AUTHOR, GITHUB_URL, SITE_DESCRIPTION } from '../consts';
 import { url } from '../lib/posts';
 
 // ── 직접 고쳐 쓰는 부분 ──────────────────────────────────────────────
-const SUMMARY = '시스템 보안과 웹 해킹을 공부하며, 직접 만들고 재현해 본 것을 기록합니다.';
-
 interface Item {
 	title: string;
 	href?: string;
@@ -30,42 +28,40 @@ const SECTIONS: { title: string; items: Item[] }[] = [
 		title: 'Projects',
 		items: [
 			{
+				title: 'llamacpp-wasm-gap',
+				href: 'https://github.com/Luca388/llamacpp-wasm-gap',
+				detail: 'WebAssembly로 돌린 llama.cpp가 네이티브보다 느린 원인을 측정하고 분석한 연구 코드와 데이터',
+				when: '2026',
+			},
+			{
+				title: 'Tapmix',
+				href: 'https://github.com/Luca388/Tapmix',
+				detail: 'Core Audio Process Tap으로 만든 macOS 앱별 볼륨 믹서',
+				when: '2026',
+			},
+			{
+				title: 'Campus Gap',
+				href: 'https://github.com/Luca388/campus-gap',
+				detail: '8개 대학 24개 캠퍼스의 시간표로 빈 강의실을 찾는 웹 서비스',
+				when: '2026',
+			},
+			{
 				title: 'go-fileshare',
 				href: 'https://github.com/Luca388/go-fileshare',
 				detail: 'Go로 만든 파일 공유 서버. 파일 검증과 요청 제한을 넣고 GCP에 HTTPS로 배포',
 				when: '2026',
 			},
+		],
+	},
+	{
+		title: 'Awards',
+		items: [
+			{ title: '논문 우수상' },
 			{
-				title: '이 블로그',
-				href: 'https://github.com/Luca388/luca388.github.io',
-				detail: 'Jekyll 테마에서 직접 만든 Astro 블로그로 이전',
+				title: '카카오 AI TOP 100 본선 진출',
+				href: 'https://github.com/Luca388/kakaobot-agent',
+				detail: '예선에서 만든 고객 상담 에이전트 공개',
 				when: '2026',
-			},
-		],
-	},
-	{
-		title: 'Awards & Certificates',
-		items: [
-			{ title: '카카오 AI TOP 100 본선 진출', detail: 'MCP로 3D 월드를 움직이는 에이전트 개발', when: '2026' },
-			{ title: 'TOEIC 880', when: '2025' },
-			{ title: '네트워크관리사 2급', when: '2024' },
-			{ title: 'SQLD', when: '2023' },
-		],
-	},
-	{
-		title: 'Selected Writing',
-		items: [
-			{
-				title: 'CopyFail 취약점 분석',
-				href: url('/2026-12-18-24cb/'),
-				detail: 'CVE-2026-31431 원인 분석과 PoC 재현',
-				when: '2026.12',
-			},
-			{
-				title: 'The Sandbox is a Suggestion 리뷰',
-				href: url('/2026-11-30-313f/'),
-				detail: 'AI 에이전트 샌드박스를 다룬 DEF CON 34 발표',
-				when: '2026.11',
 			},
 		],
 	},
@@ -73,13 +69,12 @@ const SECTIONS: { title: string; items: Item[] }[] = [
 // ────────────────────────────────────────────────────────────────────
 ---
 
-<Base title="소개" description={`${SITE_DESCRIPTION}. ${SUMMARY}`}>
+<Base title="소개" description={SITE_DESCRIPTION}>
 	<div class="resume">
 		<header class="hero">
 			<Avatar class="avatar" size={96} />
 			<div>
 				<h1>{AUTHOR}</h1>
-				<p>{SUMMARY}</p>
 				<div class="hero-links">
 					<a href={GITHUB_URL}><Icon name="github" size={16} /> {GITHUB_URL.replace('https://', '')}</a>
 					<a href={url('/rss.xml')}><Icon name="rss" size={16} /> RSS</a>
