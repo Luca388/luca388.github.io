@@ -46,7 +46,9 @@ const recent = posts.slice(0, 6);
 	</ul>
 	<a class="more" href={url('/posts/')}>전체 글 {posts.length}개 보기 →</a>
 
-	<CategoryGroups posts={posts} />
+	<div class="home-cats">
+		<CategoryGroups posts={posts} />
+	</div>
 
 	<Heatmap posts={posts} />
 </Base>

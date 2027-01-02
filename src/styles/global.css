@@ -280,6 +280,12 @@ main:focus {
 			padding-top 0.2s;
 	}
 }
+/* the open sidebar already lists every category, so the home page doesn't repeat them */
+@media (min-width: 1100px) {
+	:root:not([data-sidebar='closed']) .home-cats {
+		display: none;
+	}
+}
 @media (max-width: 1099.98px) {
 	.sidebar {
 		position: fixed;
@@ -514,7 +520,7 @@ main:focus {
 	padding: 26px 0 4px;
 	border-top: 1px solid var(--border);
 }
-.more + .cat-group {
+.home-cats > .cat-group:first-child {
 	margin-top: 32px;
 }
 .cat-group + .cat-group {
@@ -941,9 +947,63 @@ main:focus {
 		width: 72px;
 		height: 72px;
 	}
-	/* the home page shows three recent posts on phones, so the categories stay near */
-	.card-grid.recent > li:nth-child(n + 4) {
+	/* header in one row; categories and tags stay in the sidebar drawer */
+	.site-header nav a:is([href$='/categories/'], [href$='/tags/']) {
 		display: none;
+	}
+	/* home: recent posts as plain rows, categories two to a row without descriptions */
+	.card-grid.recent {
+		gap: 0;
+	}
+	.card-grid.recent > li:nth-child(n + 6),
+	.card-grid.recent p,
+	.home-cats .cat-desc,
+	.home-cats .cat-stream-label,
+	.home-cats li:has(> .empty) {
+		display: none;
+	}
+	.card-grid.recent .card {
+		gap: 4px;
+		padding: 14px 0;
+		border: none;
+		border-bottom: 1px solid var(--border);
+		border-radius: 0;
+	}
+	.card-grid.recent .card:first-child {
+		padding-top: 0;
+	}
+	.card-grid.recent .card:hover {
+		transform: none;
+	}
+	.home-cats .cat-group {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 8px;
+	}
+	.home-cats .cat-group-title {
+		grid-column: 1 / -1;
+		margin-bottom: 4px;
+	}
+	.home-cats :is(.cat-stream, .cat-grid) {
+		display: contents;
+	}
+	.home-cats .cat-card {
+		align-items: center;
+		gap: 8px;
+		padding: 10px;
+		border-radius: 10px;
+	}
+	.home-cats .cat-name {
+		font-size: 0.9rem;
+	}
+	.home-cats .cat-icon {
+		width: 26px;
+		height: 26px;
+		border-radius: 7px;
+	}
+	.home-cats .cat-icon .icon {
+		width: 15px;
+		height: 15px;
 	}
 	.post-list li {
 		flex-wrap: wrap;
@@ -952,6 +1012,12 @@ main:focus {
 	.post-link {
 		flex-basis: 100%;
 		order: 3;
+	}
+}
+/* too narrow for icon, name and count on one line */
+@media (max-width: 380px) {
+	.home-cats .cat-icon {
+		display: none;
 	}
 }
 
