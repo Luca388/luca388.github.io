@@ -951,55 +951,85 @@ main:focus {
 	.site-header nav a:is([href$='/categories/'], [href$='/tags/']) {
 		display: none;
 	}
-	/* home: recent posts as plain rows, categories two to a row without descriptions */
+	/* home: the newest post as a card, the next four as rows, categories as pills */
 	.card-grid.recent {
 		gap: 0;
 	}
 	.card-grid.recent > li:nth-child(n + 6),
-	.card-grid.recent p,
+	.card-grid.recent > li:not(:first-child) p,
+	.card-grid.recent .card-meta span,
 	.home-cats .cat-desc,
 	.home-cats .cat-stream-label,
 	.home-cats li:has(> .empty) {
 		display: none;
 	}
-	.card-grid.recent .card {
-		gap: 4px;
+	.card-grid.recent .card:first-child {
+		margin-bottom: 6px;
+	}
+	.card-grid.recent .card:not(:first-child) {
+		flex-flow: row wrap;
+		align-items: center;
+		gap: 4px 0;
 		padding: 14px 0;
 		border: none;
 		border-bottom: 1px solid var(--border);
 		border-radius: 0;
 	}
-	.card-grid.recent .card:first-child {
-		padding-top: 0;
-	}
-	.card-grid.recent .card:hover {
+	.card-grid.recent .card:not(:first-child):hover {
 		transform: none;
 	}
+	.card-grid.recent .card:nth-child(5) {
+		border-bottom: none;
+	}
+	.card-grid.recent .card:not(:first-child) h3 {
+		flex: 0 0 100%;
+		font-size: 1rem;
+	}
+	/* category and date share one quiet line under the title */
+	.card-grid.recent .card:not(:first-child) .chip {
+		order: 1;
+		padding: 0;
+		background: none;
+		color: var(--muted);
+	}
+	.card-grid.recent .card:not(:first-child) .card-meta {
+		order: 2;
+		margin: 0;
+	}
+	.card-grid.recent .card:not(:first-child) .card-meta::before {
+		content: '·';
+		margin-left: 6px;
+		margin-right: -4px;
+	}
+	.card-grid.recent + .more {
+		margin-top: 10px;
+	}
 	.home-cats .cat-group {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
+		display: flex;
+		flex-wrap: wrap;
 		gap: 8px;
 	}
 	.home-cats .cat-group-title {
-		grid-column: 1 / -1;
-		margin-bottom: 4px;
+		flex: 0 0 100%;
+		margin-bottom: 2px;
 	}
 	.home-cats :is(.cat-stream, .cat-grid) {
 		display: contents;
 	}
 	.home-cats .cat-card {
 		align-items: center;
-		gap: 8px;
-		padding: 10px;
-		border-radius: 10px;
+		gap: 6px;
+		padding: 7px 13px 7px 11px;
+		border-radius: 999px;
 	}
 	.home-cats .cat-name {
 		font-size: 0.9rem;
+		font-weight: 500;
 	}
 	.home-cats .cat-icon {
-		width: 26px;
-		height: 26px;
-		border-radius: 7px;
+		width: auto;
+		height: auto;
+		background: none;
 	}
 	.home-cats .cat-icon .icon {
 		width: 15px;
@@ -1012,12 +1042,6 @@ main:focus {
 	.post-link {
 		flex-basis: 100%;
 		order: 3;
-	}
-}
-/* too narrow for icon, name and count on one line */
-@media (max-width: 380px) {
-	.home-cats .cat-icon {
-		display: none;
 	}
 }
 
