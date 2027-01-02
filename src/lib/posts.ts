@@ -160,10 +160,11 @@ export function excerpt(post: Post, length = 120) {
 		.replace(/(?<!\\)\$(?=\S)([^$\n]*?\S)\$(?!\d)/g, (_, tex: string) => `\u0000${math.push(tex) - 1}\u0000`)
 		.replace(/\\\$/g, '$') // \$ is a plain dollar sign
 		.replace(/^[ \t>]*\|.*$/gm, ' ') // tables
+		.replace(/^[ \t>]*#{1,6}[ \t].*$/gm, ' ') // headings
 		.replace(/<[^>]+>/g, ' ') // html
 		.replace(/!\[[^\]]*\]\([^)]*\)/g, ' ') // images
 		.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1') // links keep their text
-		.replace(/^\s{0,3}(?:>[ \t]*|(?:#{1,6}|[-*+]|\d+\.)[ \t]+)+/gm, '') // headings, quotes, list markers
+		.replace(/^\s{0,3}(?:>[ \t]*|(?:[-*+]|\d+\.)[ \t]+)+/gm, '') // quotes, list markers
 		.replace(/[-=]{3,}/g, ' ') // rules, table separators
 		.replace(/[`*_~|]/g, '')
 		.replace(/\s+/g, ' ')

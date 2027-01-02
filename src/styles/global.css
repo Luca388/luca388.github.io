@@ -938,6 +938,22 @@ main:focus {
 	text-align: center;
 	font-size: 0.95rem;
 }
+/* home: the link to all posts sits beside the heading */
+.recent-posts {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	align-items: baseline;
+}
+.recent-posts .section-title {
+	margin-top: 8px;
+}
+.recent-posts .more {
+	grid-area: 1 / 2;
+	margin: 0;
+}
+.recent-posts .card-grid {
+	grid-column: 1 / -1;
+}
 
 @media (max-width: 560px) {
 	.hero {
@@ -986,22 +1002,13 @@ main:focus {
 	.home-cats li:has(> .empty) {
 		display: none;
 	}
-	/* the link to all posts sits beside the heading */
-	.recent-posts {
-		display: grid;
-		grid-template-columns: 1fr auto;
-		align-items: baseline;
-	}
 	.recent-posts .section-title {
 		margin: 0 0 4px;
 	}
 	.recent-posts .more {
-		grid-area: 1 / 2;
-		margin: 0;
 		font-size: 0.85rem;
 	}
 	.card-grid.recent {
-		grid-column: 1 / -1;
 		gap: 0;
 	}
 	.card-grid.recent .card {
@@ -1166,9 +1173,10 @@ main:focus {
 	color: var(--muted);
 }
 /*
- * Floating TOC, shown once the TOC above has scrolled away (:root[data-toc-float]).
- * side: a sticky column right of the post, when the window leaves room for it.
- * compact: a button at the bottom right that opens the list.
+ * Floating TOC.
+ * side: a sticky column right of the post instead of the TOC above, when the window leaves room for it.
+ * compact: a button at the bottom right that opens the list, once the TOC above has scrolled away
+ * (:root[data-toc-float]).
  */
 .post {
 	position: relative;
@@ -1232,8 +1240,18 @@ main:focus {
 }
 :root[data-toc-mode='side'] .toc-rail {
 	right: auto;
-	left: calc(100% + 40px);
+	left: calc(100% + 32px);
 	width: 220px;
+}
+/* the post and its contents are centred together */
+:root[data-toc-mode='side'] .content > main {
+	max-width: 1084px;
+}
+:root[data-toc-mode='side'] .post {
+	margin: 0 252px 0 0;
+}
+:root[data-toc-mode='side'] .toc {
+	display: none;
 }
 :root[data-toc-mode='side'] .toc-float {
 	position: sticky;
@@ -1288,6 +1306,22 @@ main:focus {
 .toc-float-toggle[aria-expanded='true'] {
 	color: var(--accent);
 	border-color: var(--accent);
+}
+/* on paper the contents go back above the post */
+@media print {
+	.toc-rail {
+		display: none;
+	}
+	:root[data-toc-mode='side'] .toc {
+		display: block;
+	}
+	:root[data-toc-mode='side'] .post {
+		margin-right: 0;
+	}
+	/* the sidebar is not printed, so its column goes too */
+	.shell {
+		display: block;
+	}
 }
 
 .tags {

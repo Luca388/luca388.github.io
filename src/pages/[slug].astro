@@ -60,6 +60,17 @@ const hasMath = /\$\$|\$[^\s$][^$\n]*\$/.test(
 
 <Base title={post.data.title} description={excerpt(post, 150) || undefined} ogType="article" editUrl={editorUrl(post)}>
 	{hasMath && <link slot="head" rel="stylesheet" href={katexCss} />}
+	{
+		/* before the post paints: is there room for the contents beside it? (same rule as layout() below) */
+		toc.length > 2 && (
+			<script is:inline>
+				{
+					const root = document.documentElement;
+					root.dataset.tocMode = innerWidth >= (root.dataset.sidebar === 'closed' ? 1100 : 1320) ? 'side' : 'compact';
+				}
+			</script>
+		)
+	}
 	<article class="post">
 		<header class="post-header">
 			<a class="chip" href={url(`/categories/${categoryKey(post.data.category)}/`)}>
@@ -87,8 +98,8 @@ const hasMath = /\$\$|\$[^\s$][^$\n]*\$/.test(
 		}
 
 		{
-			/* the same contents, following the scroll once the TOC above is out of view:
-			   a column right of the post on wide windows, a button at the bottom right otherwise */
+			/* the same contents, following the scroll: on wide windows a column right of the post, in place
+			   of the TOC above; otherwise a button at the bottom right once that TOC is out of view */
 			toc.length > 2 && (
 				<div class="toc-rail">
 					<nav class="toc-float" aria-label="목차" data-toc-float>
@@ -229,7 +240,7 @@ const hasMath = /\$\$|\$[^\s$][^$\n]*\$/.test(
 		heading.append(link);
 	});
 
-	// Floating TOC: shown once the TOC at the top of the post has scrolled out of view.
+	// Floating TOC: beside the post on wide windows; otherwise shown once the TOC at the top has scrolled away.
 	const float = document.querySelector<HTMLElement>('[data-toc-float]');
 	const inlineToc = document.querySelector<HTMLElement>('.toc');
 	const post = document.querySelector<HTMLElement>('.post');
@@ -240,11 +251,11 @@ const hasMath = /\$\$|\$[^\s$][^$\n]*\$/.test(
 		const targets = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))));
 
 		// a column right of the post when there is room for it, a corner button otherwise
-		const SIDE_ROOM = 40 + 220 + 16;
 		const layout = () => {
-			const side = innerWidth - post.getBoundingClientRect().right >= SIDE_ROOM;
+			const side = innerWidth >= (root.dataset.sidebar === 'closed' ? 1100 : 1320);
 			root.dataset.tocMode = side ? 'side' : 'compact';
 			if (side) setOpen(false);
+			update();
 		};
 
 		const setOpen = (open: boolean) => {
@@ -262,7 +273,7 @@ const hasMath = /\$\$|\$[^\s$][^$\n]*\$/.test(
 		// highlight the section being read: the last heading above the top fifth of the window
 		let active: HTMLAnchorElement | undefined;
 		const update = () => {
-			if (inlineToc.getBoundingClientRect().bottom < 0) root.dataset.tocFloat = '';
+			if (root.dataset.tocMode === 'side' || inlineToc.getBoundingClientRect().bottom < 0) root.dataset.tocFloat = '';
 			else {
 				delete root.dataset.tocFloat;
 				setOpen(false);
@@ -307,6 +318,5 @@ const hasMath = /\$\$|\$[^\s$][^$\n]*\$/.test(
 		// the post also moves when the sidebar column opens or closes
 		new ResizeObserver(layout).observe(document.querySelector('.content') ?? post);
 		layout();
-		update();
 	}
 </script>
