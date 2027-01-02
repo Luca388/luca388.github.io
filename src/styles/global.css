@@ -951,58 +951,95 @@ main:focus {
 	.site-header nav a:is([href$='/categories/'], [href$='/tags/']) {
 		display: none;
 	}
-	/* home: the newest post as a card, the next four as rows, categories as pills */
-	.card-grid.recent {
-		gap: 0;
+	/* home: a short intro, recent posts as one plain list, categories as pills */
+	.hero {
+		margin-bottom: 22px;
 	}
+	.hero .avatar {
+		width: 56px;
+		height: 56px;
+	}
+	.hero > div {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		align-items: center;
+		flex: 1;
+	}
+	.hero h1 {
+		font-size: 1.25rem;
+	}
+	.hero p {
+		margin: 0;
+		grid-row: 2;
+		font-size: 0.92rem;
+	}
+	.hero-links {
+		grid-area: 1 / 2 / 3;
+	}
+	/* the header already links to it */
+	.hero-links .hero-about,
 	.card-grid.recent > li:nth-child(n + 6),
-	.card-grid.recent > li:not(:first-child) p,
+	.card-grid.recent p,
 	.card-grid.recent .card-meta span,
 	.home-cats .cat-desc,
 	.home-cats .cat-stream-label,
 	.home-cats li:has(> .empty) {
 		display: none;
 	}
-	.card-grid.recent .card:first-child {
-		margin-bottom: 6px;
+	/* the link to all posts sits beside the heading */
+	.recent-posts {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		align-items: baseline;
 	}
-	.card-grid.recent .card:not(:first-child) {
+	.recent-posts .section-title {
+		margin: 0 0 4px;
+	}
+	.recent-posts .more {
+		grid-area: 1 / 2;
+		margin: 0;
+		font-size: 0.85rem;
+	}
+	.card-grid.recent {
+		grid-column: 1 / -1;
+		gap: 0;
+	}
+	.card-grid.recent .card {
 		flex-flow: row wrap;
 		align-items: center;
-		gap: 4px 0;
-		padding: 14px 0;
+		gap: 3px 0;
+		padding: 12px 0;
 		border: none;
-		border-bottom: 1px solid var(--border);
 		border-radius: 0;
 	}
-	.card-grid.recent .card:not(:first-child):hover {
+	.card-grid.recent .card + .card {
+		border-top: 1px solid var(--border);
+	}
+	.card-grid.recent .card:hover {
 		transform: none;
 	}
-	.card-grid.recent .card:nth-child(5) {
-		border-bottom: none;
-	}
-	.card-grid.recent .card:not(:first-child) h3 {
+	.card-grid.recent h3 {
 		flex: 0 0 100%;
 		font-size: 1rem;
+		text-wrap: wrap;
 	}
-	/* category and date share one quiet line under the title */
-	.card-grid.recent .card:not(:first-child) .chip {
+	/* category and date share one line under the title */
+	.card-grid.recent .chip {
 		order: 1;
 		padding: 0;
 		background: none;
-		color: var(--muted);
 	}
-	.card-grid.recent .card:not(:first-child) .card-meta {
+	.card-grid.recent .card-meta {
 		order: 2;
 		margin: 0;
 	}
-	.card-grid.recent .card:not(:first-child) .card-meta::before {
+	.card-grid.recent .card-meta::before {
 		content: '·';
-		margin-left: 6px;
-		margin-right: -4px;
+		margin: 0 -4px 0 6px;
 	}
-	.card-grid.recent + .more {
-		margin-top: 10px;
+	.home-cats > .cat-group:first-child {
+		margin-top: 12px;
+		padding-top: 22px;
 	}
 	.home-cats .cat-group {
 		display: flex;

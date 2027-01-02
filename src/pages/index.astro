@@ -18,33 +18,35 @@ const recent = posts.slice(0, 6);
 			<h1>{AUTHOR}</h1>
 			<p>{SITE_DESCRIPTION}</p>
 			<div class="hero-links">
-				<a href={url('/about/')}><Icon name="user" size={16} /> 소개</a>
+				<a class="hero-about" href={url('/about/')}><Icon name="user" size={16} /> 소개</a>
 				<a href={GITHUB_URL}><Icon name="github" size={16} /> GitHub</a>
 			</div>
 		</div>
 	</section>
 
-	<h2 class="section-title">최근 글</h2>
-	<ul class="card-grid recent">
-		{
-			recent.map((post) => (
-				<li class="card">
-					<a class="chip" href={url(`/categories/${categoryKey(post.data.category)}/`)}>
-						{post.data.category}
-					</a>
-					<h3>
-						<a href={postUrl(post)}>{post.data.title}</a>
-					</h3>
-					<p>{excerpt(post)}</p>
-					<div class="card-meta">
-						<time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
-						{post.data.tags.slice(0, 3).map((tag) => <span>#{tag}</span>)}
-					</div>
-				</li>
-			))
-		}
-	</ul>
-	<a class="more" href={url('/posts/')}>전체 글 {posts.length}개 보기 →</a>
+	<section class="recent-posts">
+		<h2 class="section-title">최근 글</h2>
+		<ul class="card-grid recent">
+			{
+				recent.map((post) => (
+					<li class="card">
+						<a class="chip" href={url(`/categories/${categoryKey(post.data.category)}/`)}>
+							{post.data.category}
+						</a>
+						<h3>
+							<a href={postUrl(post)}>{post.data.title}</a>
+						</h3>
+						<p>{excerpt(post)}</p>
+						<div class="card-meta">
+							<time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+							{post.data.tags.slice(0, 3).map((tag) => <span>#{tag}</span>)}
+						</div>
+					</li>
+				))
+			}
+		</ul>
+		<a class="more" href={url('/posts/')}>전체 글 {posts.length}개 보기 →</a>
+	</section>
 
 	<div class="home-cats">
 		<CategoryGroups posts={posts} />
